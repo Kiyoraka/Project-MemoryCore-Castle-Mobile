@@ -258,21 +258,24 @@ class _LookCard extends StatelessWidget {
                             child: FittedBox(
                               child: SizedBox.fromSize(
                                 size: _page,
-                                child: MediaQuery.withNoTextScaling(
-                                  child: ZikirLookView(
-                                    look: look,
-                                    face: ZikirFace(
-                                      list: list,
-                                      zikir: list[at % list.length],
-                                      number: number,
-                                      place: place,
-                                      rounds: 2,
-                                      today: number * 2 + place,
-                                      arabic: true,
-                                      onChoose: (_) {},
-                                      onList: () {},
-                                      onUndo: () {},
-                                      onAgain: () {},
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 18),
+                                  child: MediaQuery.withNoTextScaling(
+                                    child: ZikirLookView(
+                                      look: look,
+                                      face: ZikirFace(
+                                        list: list,
+                                        zikir: list[at % list.length],
+                                        number: number,
+                                        place: place,
+                                        rounds: 2,
+                                        today: number * 2 + place,
+                                        arabic: true,
+                                        onChoose: (_) {},
+                                        onList: () {},
+                                        onUndo: () {},
+                                        onAgain: () {},
+                                      ),
                                     ),
                                   ),
                                 ),
