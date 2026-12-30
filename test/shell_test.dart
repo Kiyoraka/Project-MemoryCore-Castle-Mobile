@@ -84,7 +84,7 @@ void main() {
     expect(find.bySemanticsLabel('Write a page'), findsOneWidget);
     await tester.tap(_tab(CastleTab.settings));
     await settle(tester);
-    for (final label in ['Companion', 'Her brain\nNo key', 'Backup', 'User manual']) {
+    for (final label in ['Companion\nNova', 'Her brain\nNo key', 'Backup', 'User manual']) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
     handle.dispose();

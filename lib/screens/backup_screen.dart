@@ -53,9 +53,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final bytes = await widget.files.open();
     if (bytes == null) return null;
     final file = await backup.read(bytes);
-    if (!mounted) return null;
-    final yes = await showCastleSheet<bool>(context, (_) => _Holds(file: file));
-    if (yes != true) return null;
+    if (!mounted || !await askToBringBack(context, file)) return null;
     final changed = await backup.bringBack(file);
     return switch (changed) {
       0 => 'Everything in this file was already here.',
@@ -128,6 +126,10 @@ class _BackupScreenState extends State<BackupScreen> {
     );
   }
 }
+
+/// Shows what a file holds, and asks.
+Future<bool> askToBringBack(BuildContext context, BackupFile file) async =>
+    await showCastleSheet<bool>(context, (_) => _Holds(file: file)) ?? false;
 
 class _Holds extends StatelessWidget {
   const _Holds({required this.file});

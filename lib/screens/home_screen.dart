@@ -5,6 +5,7 @@ import '../data/memory_scope.dart';
 import '../dates.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_tab_bar.dart';
+import '../widgets/companion_name.dart';
 import '../widgets/crystal.dart';
 import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
@@ -18,7 +19,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = CastleTheme.of(context);
     final memory = MemoryScope.of(context);
     final now = memory.now();
     return ScreenPage(
@@ -31,7 +31,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 8),
               const Crystal(size: 128),
               const SizedBox(height: 20),
-              Text('Your companion', style: theme.title),
+              const CompanionName(),
             ],
           ),
         ),

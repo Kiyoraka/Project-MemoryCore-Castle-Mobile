@@ -5,6 +5,8 @@ import '../data/memory_scope.dart';
 import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
 import 'backup_screen.dart';
+import 'brain_screen.dart';
+import 'companion_form.dart';
 import 'map_screen.dart';
 
 /// The companion, the member's own keys, the backup, and help.
@@ -12,42 +14,60 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => ScreenPage(
-    heading: 'Settings',
-    children: [
-      GlassGroup(
-        rows: [
-          const GlassRow(icon: Icons.person_outline_rounded, label: 'Companion'),
-          const GlassRow(icon: Icons.psychology_outlined, label: 'Her brain', state: 'No key'),
-          const GlassRow(icon: Icons.graphic_eq_rounded, label: 'Her voice', state: 'No key'),
-          _KeyRow(
-            icon: Icons.map_outlined,
-            label: 'Map key',
-            names: const [KeyName.google],
-            onTap: () => openMapKeySheet(context),
-          ),
-          GlassRow(
-            icon: Icons.save_alt_rounded,
-            label: 'Backup',
-            onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const BackupScreen())),
-          ),
-        ],
-      ),
-      GlassGroup(
-        title: 'Help',
-        rows: [
-          GlassRow(icon: Icons.menu_book_outlined, label: 'User manual'),
-          GlassRow(icon: Icons.report_gmailerrorred_rounded, label: 'Report a problem'),
-        ],
-      ),
-      Opacity(
-        opacity: 0.6,
-        child: GlassGroup(
-          rows: [GlassRow(icon: Icons.castle_outlined, label: 'Castle', state: 'Coming later')],
+  Widget build(BuildContext context) {
+    final memory = MemoryScope.of(context);
+    return ScreenPage(
+      heading: 'Settings',
+      children: [
+        GlassGroup(
+          rows: [
+            ListenableBuilder(
+              listenable: memory.companion,
+              builder: (context, _) => GlassRow(
+                icon: Icons.person_outline_rounded,
+                label: 'Companion',
+                state: memory.companion.value?.name,
+                onTap: () => _go(context, const CompanionScreen()),
+              ),
+            ),
+            ListenableBuilder(
+              listenable: Listenable.merge([memory.keys, memory.preferences]),
+              builder: (context, _) => GlassRow(
+                icon: Icons.psychology_outlined,
+                label: 'Her brain',
+                state: brainLine(memory),
+                onTap: () => _go(context, const BrainScreen()),
+              ),
+            ),
+            const GlassRow(icon: Icons.graphic_eq_rounded, label: 'Her voice', state: 'No key'),
+            _KeyRow(
+              icon: Icons.map_outlined,
+              label: 'Map key',
+              names: const [KeyName.google],
+              onTap: () => openMapKeySheet(context),
+            ),
+            GlassRow(icon: Icons.save_alt_rounded, label: 'Backup', onTap: () => _go(context, const BackupScreen())),
+          ],
         ),
-      ),
-    ],
-  );
+        GlassGroup(
+          title: 'Help',
+          rows: [
+            GlassRow(icon: Icons.menu_book_outlined, label: 'User manual'),
+            GlassRow(icon: Icons.report_gmailerrorred_rounded, label: 'Report a problem'),
+          ],
+        ),
+        Opacity(
+          opacity: 0.6,
+          child: GlassGroup(
+            rows: [GlassRow(icon: Icons.castle_outlined, label: 'Castle', state: 'Coming later')],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static void _go(BuildContext context, Widget page) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
 }
 
 /// A row that says which key is kept, by its last four characters.

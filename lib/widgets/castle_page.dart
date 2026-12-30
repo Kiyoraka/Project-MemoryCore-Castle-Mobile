@@ -6,9 +6,10 @@ import 'aurora_backdrop.dart';
 
 /// A page opened over the tabs: the same night, a way back, and what the page can do on the right.
 class CastlePage extends StatelessWidget {
-  const CastlePage({super.key, required this.title, this.actions = const [], required this.body});
+  const CastlePage({super.key, this.title, this.actions = const [], required this.body});
 
-  final String title;
+  /// With none, the page has no bar and no way back of its own.
+  final String? title;
   final List<Widget> actions;
   final Widget body;
 
@@ -27,26 +28,27 @@ class CastlePage extends StatelessWidget {
             body: SafeArea(
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: 'Back',
-                          icon: Icon(Icons.arrow_back_rounded, color: theme.text),
-                          onPressed: () => Navigator.maybePop(context),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(title, style: theme.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  if (title case final title?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            tooltip: 'Back',
+                            icon: Icon(Icons.arrow_back_rounded, color: theme.text),
+                            onPressed: () => Navigator.maybePop(context),
                           ),
-                        ),
-                        ...actions,
-                      ],
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(title, style: theme.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                            ),
+                          ),
+                          ...actions,
+                        ],
+                      ),
                     ),
-                  ),
                   Expanded(child: body),
                 ],
               ),

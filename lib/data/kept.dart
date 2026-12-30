@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 typedef Cells = Map<String, Object?>;
 
 final _random = Random.secure();
@@ -153,6 +155,7 @@ class Place extends Kept {
 }
 
 /// Who the companion is, and whom it speaks with. There is one.
+@immutable
 class Companion {
   const Companion({required this.name, required this.memberName, required this.character});
 

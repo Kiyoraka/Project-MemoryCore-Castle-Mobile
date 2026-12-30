@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:castlemobile/bells.dart';
+import 'package:castlemobile/brain/brain.dart';
 import 'package:castlemobile/data/castle_memory.dart';
 import 'package:castlemobile/data/kept.dart';
 import 'package:castlemobile/data/key_vault.dart';
@@ -13,6 +17,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// The real font, so widths are the ones the phone draws.
 Future<void> loadFont() => (FontLoader('Figtree')..addFont(rootBundle.load('assets/fonts/Figtree.ttf'))).load();
+
+const testCompanion = Companion(name: 'Nova', memberName: 'Sam', character: 'Calm and kind.');
 
 /// A Wednesday.
 final testNow = DateTime(2026, 12, 30, 13);
@@ -131,11 +137,20 @@ Future<CastleMemory> openApp(
   CastleMemory? memory,
   FakeBells? bells,
   CastleMap Function()? makeMap,
+  Brain Function(BrainMaker maker)? brainOf,
+  bool opened = true,
 }) async {
   final kept = memory ?? (await tester.runAsync(emptyMemory))!;
   addTearDown(() => tester.runAsync(kept.close));
+  if (opened) await tester.runAsync(() => kept.companion.save(testCompanion));
   await tester.pumpWidget(
-    CastleApp(memory: kept, theme: theme, bells: bells ?? FakeBells(), makeMap: makeMap ?? FakeMap.new),
+    CastleApp(
+      memory: kept,
+      theme: theme,
+      bells: bells ?? FakeBells(),
+      makeMap: makeMap ?? FakeMap.new,
+      brainOf: brainOf ?? Brain.of,
+    ),
   );
   await settle(tester);
   return kept;
@@ -147,4 +162,45 @@ Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     await tester.pumpAndSettle();
   }
+}
+
+/// Widget tests replace HttpClient with one that refuses everything; this is the true one again.
+class _RealHttp extends HttpOverrides {}
+
+/// Anthropic or OpenAI, played by a small server on this computer. [answer] decides what it says.
+class FakeService {
+  FakeService._(this._server);
+
+  final HttpServer _server;
+  final asked = <HttpRequest>[];
+  final bodies = <String>[];
+  late Future<void> Function(HttpRequest request, String body) answer;
+
+  static Future<FakeService> open() async {
+    final service = FakeService._(await HttpServer.bind(InternetAddress.loopbackIPv4, 0));
+    service._server.listen((request) async {
+      service.asked.add(request);
+      final body = await utf8.decoder.bind(request).join();
+      service.bodies.add(body);
+      await service.answer(request, body);
+    });
+    return service;
+  }
+
+  void says(int status, Object? body) => answer = (request, _) async {
+    request.response
+      ..statusCode = status
+      ..headers.contentType = ContentType.json
+      ..write(jsonEncode(body));
+    await request.response.close();
+  };
+
+  /// Every address leads here, whatever its name.
+  HttpClient connect() =>
+      HttpOverrides.runWithHttpOverrides(HttpClient.new, _RealHttp())
+        ..connectionFactory = (_, _, _) => Socket.startConnect(InternetAddress.loopbackIPv4, _server.port);
+
+  Brain brain(BrainMaker maker) => Brain.of(maker, connect: connect);
+
+  Future<void> close() => _server.close(force: true);
 }

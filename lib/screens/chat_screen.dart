@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/castle_theme.dart';
 import '../widgets/castle_tab_bar.dart';
+import '../widgets/companion_name.dart';
 import '../widgets/crystal.dart';
 import '../widgets/glass.dart';
 
@@ -27,7 +28,7 @@ class ChatScreen extends StatelessWidget {
               children: [
                 const Crystal(size: 36),
                 const SizedBox(width: 14),
-                Expanded(child: Text('Your companion', style: theme.title)),
+                Expanded(child: const CompanionName()),
               ],
             ),
           ),
