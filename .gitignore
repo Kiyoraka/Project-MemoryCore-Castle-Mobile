@@ -1,0 +1,49 @@
+# Secrets never live in this public repo
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+google-services.json
+play-service-account*.json
+
+# Local working notes - never commit
+Project Resources
+
+# Claude Code settings
+.claude/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+*.log
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/captures/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+*.apk
+*.aab
+
+# A member's own data: exports and databases made while testing
+*.castlebackup
+*.sqlite
+*.sqlite3
+*.db
+
+# Editors / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
