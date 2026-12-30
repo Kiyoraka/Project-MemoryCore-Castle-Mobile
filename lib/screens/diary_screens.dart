@@ -99,8 +99,8 @@ class DiaryCard extends StatelessWidget {
     final theme = CastleTheme.of(context);
     return GlassCard(
       padding: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(theme.cardRadius),
+      child: TapArea(
+        radius: theme.cardRadius,
         onTap: () => openDiaryEditor(context, page: page),
         child: Padding(
           padding: const EdgeInsets.all(20),

@@ -16,7 +16,12 @@ final testNow = DateTime(2026, 12, 30, 13);
 
 Future<CastleMemory> emptyMemory({DateTime Function()? now}) {
   sqfliteFfiInit();
-  return CastleMemory.open(factory: databaseFactoryFfiNoIsolate, path: inMemoryDatabasePath, now: now ?? () => testNow);
+  return CastleMemory.open(
+    factory: databaseFactoryFfiNoIsolate,
+    path: inMemoryDatabasePath,
+    single: false,
+    now: now ?? () => testNow,
+  );
 }
 
 /// Android's side of the bell, written down instead of rung.

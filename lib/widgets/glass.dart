@@ -42,6 +42,7 @@ class AccentButton extends StatelessWidget {
     final theme = CastleTheme.of(context);
     final shape = BorderRadius.circular(28);
     return Semantics(
+      container: true,
       button: true,
       enabled: onPressed != null,
       child: Opacity(
@@ -117,7 +118,7 @@ class GlassRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = CastleTheme.of(context);
-    return InkWell(
+    return TapArea(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
@@ -142,4 +143,22 @@ class GlassRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A part of a card that is read, and tapped, as one thing of its own.
+class TapArea extends StatelessWidget {
+  const TapArea({super.key, required this.onTap, this.radius = 0, required this.child});
+
+  final VoidCallback? onTap;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      container: true,
+      button: onTap != null,
+      child: InkWell(borderRadius: BorderRadius.circular(radius), onTap: onTap, child: child),
+    ),
+  );
 }

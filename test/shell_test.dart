@@ -78,6 +78,18 @@ void main() {
     expect(find.text('Welcome home.').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('a screen reader hears each row and button on its own', (tester) async {
+    final handle = tester.ensureSemantics();
+    await openApp(tester);
+    expect(find.bySemanticsLabel('Write a page'), findsOneWidget);
+    await tester.tap(_tab(CastleTab.settings));
+    await settle(tester);
+    for (final label in ['Companion', 'Her brain\nNo key', 'Backup', 'User manual']) {
+      expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+    }
+    handle.dispose();
+  });
+
   testWidgets('the raised part of the Chat crystal can be tapped', (tester) async {
     await openApp(tester);
     final bar = tester.getRect(find.byType(CastleTabBar));

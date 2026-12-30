@@ -6,11 +6,18 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private lateinit var bells: BellChannel
+    private lateinit var files: FileChannel
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         bells = BellChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         bells.opened(intent)
+        files = FileChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!files.answered(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onNewIntent(intent: Intent) {

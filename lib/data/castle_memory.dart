@@ -50,12 +50,18 @@ class CastleMemory {
   final CompanionCard companion;
   final Preferences preferences;
 
-  static Future<CastleMemory> open({DatabaseFactory? factory, String? path, DateTime Function()? now}) async {
+  static Future<CastleMemory> open({
+    DatabaseFactory? factory,
+    String? path,
+    bool single = true,
+    DateTime Function()? now,
+  }) async {
     final from = factory ?? databaseFactory;
     final db = await from.openDatabase(
       path ?? p.join(await from.getDatabasesPath(), fileName),
       options: OpenDatabaseOptions(
         version: migrations.length,
+        singleInstance: single,
         onCreate: (db, version) => _migrate(db, 0, version),
         onUpgrade: _migrate,
         // An older app must not write into a newer memory.

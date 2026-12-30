@@ -138,8 +138,8 @@ class _SmallCard extends StatelessWidget {
     final theme = CastleTheme.of(context);
     return GlassCard(
       padding: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(theme.cardRadius),
+      child: TapArea(
+        radius: theme.cardRadius,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(18),

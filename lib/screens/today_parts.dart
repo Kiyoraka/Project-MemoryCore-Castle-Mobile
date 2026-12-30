@@ -6,6 +6,7 @@ import '../data/kept.dart';
 import '../data/memory_scope.dart';
 import '../dates.dart';
 import '../theme/castle_theme.dart';
+import '../widgets/glass.dart';
 import 'note_editor.dart';
 import 'reminder_sheet.dart';
 
@@ -44,7 +45,7 @@ class ReminderRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: InkWell(
+          child: TapArea(
             onTap: () => openReminderSheet(context, reminder: reminder),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(4, 14, 20, 14),
@@ -75,7 +76,7 @@ class NoteRow extends StatelessWidget {
   final Note note;
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => TapArea(
     onTap: () => openNoteEditor(context, note: note),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
