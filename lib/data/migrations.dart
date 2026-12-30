@@ -192,4 +192,45 @@ CREATE TABLE prayers_replaced (
 )''',
     'CREATE INDEX prayers_replaced_day ON prayers_replaced (day)',
   ],
+  [
+    // The lataif. No [colour] is the neutral light, no [target] is no number: both are only ever the member's own.
+    '''
+CREATE TABLE lataif (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  colour INTEGER,
+  target INTEGER CHECK (target IS NULL OR target > 0),
+  position INTEGER NOT NULL,
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    // The same names on every phone and the oldest edit there is, as for the five zikir.
+    """
+INSERT INTO lataif (uid, name, position, made_at, edited_at) VALUES
+  ('7f7924ca-8144-46a5-afdc-103850c8486b', 'Qalbi', 1, 0, 0),
+  ('b0708661-1fa1-4f4f-9f8b-565659ed0383', 'Ruh', 2, 0, 0),
+  ('12e5d3db-ef23-4a4e-8486-d90da983e631', 'Sirr', 3, 0, 0),
+  ('572586d9-400a-4f8d-8aff-34da042e69b0', 'Khafi', 4, 0, 0),
+  ('5132f988-ae11-457d-961d-39eaee317737', 'Akhfa', 5, 0, 0),
+  ('55068272-c69c-4fce-9fab-ec634064031f', 'Nafs', 6, 0, 0),
+  ('3fe1e1a2-33ba-40ba-af0d-95f6c53009c5', 'Kulli', 7, 0, 0)""",
+    // As zikir_days, for the lataif.
+    '''
+CREATE TABLE lataif_days (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  latifa TEXT NOT NULL,
+  day TEXT NOT NULL,
+  count INTEGER NOT NULL CHECK (count >= 0),
+  rounds INTEGER NOT NULL CHECK (rounds >= 0),
+  place INTEGER NOT NULL CHECK (place >= 0),
+  here INTEGER NOT NULL DEFAULT 0,
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    'CREATE INDEX lataif_days_day ON lataif_days (day)',
+  ],
 ];

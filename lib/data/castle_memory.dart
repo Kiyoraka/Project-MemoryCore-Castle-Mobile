@@ -67,6 +67,22 @@ class CastleMemory {
         wiped: const {'minute': 0},
         order: 'day, minute, id',
       ),
+      lataif = Shelf(
+        db,
+        now,
+        'lataif',
+        Latifa.fromRow,
+        wiped: const {'name': '', 'colour': null, 'target': null},
+        order: 'position, id',
+      ),
+      lataifDays = Shelf(
+        db,
+        now,
+        'lataif_days',
+        LatifaDay.fromRow,
+        wiped: const {'count': 0, 'rounds': 0, 'place': 0},
+        order: 'day, id',
+      ),
       companion = CompanionCard(db, now),
       preferences = Preferences(db, now),
       keys = KeyVault(db, now, phone: lock);
@@ -85,6 +101,8 @@ class CastleMemory {
   final Shelf<ZikirDay> zikirDays;
   final Shelf<MissedPrayers> prayersMissed;
   final Shelf<ReplacedPrayer> prayersReplaced;
+  final Shelf<Latifa> lataif;
+  final Shelf<LatifaDay> lataifDays;
   final CompanionCard companion;
   final Preferences preferences;
   final KeyVault keys;
@@ -256,6 +274,9 @@ class Preferences extends ChangeNotifier {
   final Database _db;
   final DateTime Function() _now;
   final _values = <String, String>{};
+
+  /// How the name of a choice begins that holds for this phone only. Such a choice is in no backup.
+  static const here = 'here_';
 
   String? operator [](String name) => _values[name];
 

@@ -1,11 +1,6 @@
-import 'dart:async';
-import 'dart:math' as math;
-
-import 'package:flutter/foundation.dart';
-
 import '../data/castle_memory.dart';
 import '../data/kept.dart';
-import '../dates.dart';
+import 'day_counter.dart';
 
 enum ZikirLook {
   crystal('Crystal'),
@@ -63,141 +58,20 @@ int? readNumber(String typed) => switch (int.tryParse(typed.trim())) {
   _ => null,
 };
 
-/// Counts. A tap shows at once and is written right behind it, so a closed app loses nothing.
-class ZikirCounter extends ChangeNotifier {
-  ZikirCounter(this.memory) {
-    memory.zikir.addListener(_readList);
-    memory.preferences.addListener(notifyListeners);
-    unawaited(_readAll());
-  }
+/// Counts the zikir the member chose.
+class ZikirCounter extends DayCounter<Zikir> {
+  ZikirCounter(CastleMemory memory) : super(memory, memory.zikir, memory.zikirDays);
 
-  final CastleMemory memory;
   late final choices = ZikirChoices(memory.preferences);
 
-  List<Zikir> _list = const [];
-  late String _day = dayKey(memory.now());
-
-  /// Today's rows this phone counts in, by zikir.
-  final _mine = <String, ZikirDay>{};
-
-  /// What today's other rows hold, such as those a backup brought.
-  final _others = <String, int>{};
-  var _ready = false;
-  var _gone = false;
-
-  /// False only until the first answer of the memory.
-  bool get ready => _ready && _list.isNotEmpty;
-  List<Zikir> get list => _list;
-
-  Zikir get zikir => _list.firstWhere((z) => z.uid == choices.chosen, orElse: () => _list.first);
-  int get number => zikir.target ?? choices.number;
-  int get today => (_others[zikir.uid] ?? 0) + (_mine[zikir.uid]?.count ?? 0);
-  int get rounds => _mine[zikir.uid]?.rounds ?? 0;
-
-  /// How far this round has come. A number made smaller than that begins the round again.
-  int get place {
-    final kept = _mine[zikir.uid]?.place ?? 0;
-    return kept > number ? 0 : kept;
-  }
-
-  /// One more. True when it was the one that reached the number.
-  bool count() {
-    turnDay();
-    final old = _mine[zikir.uid] ?? ZikirDay(zikir: zikir.uid, day: _day);
-    final next = place >= number ? 1 : place + 1;
-    final reached = next == number;
-    _keep(old.at(count: old.count + 1, rounds: old.rounds + (reached ? 1 : 0), place: next));
-    return reached;
-  }
-
-  /// Takes the last one back, within the round.
-  void undo() {
-    turnDay();
-    final from = place;
-    if (from == 0) return;
-    final old = _mine[zikir.uid]!;
-    _keep(
-      old.at(
-        count: math.max(0, old.count - 1),
-        rounds: from == number ? math.max(0, old.rounds - 1) : old.rounds,
-        place: from - 1,
-      ),
-    );
-  }
-
-  /// Begins the round again. What was said today stays counted. The answer puts the round back, unless a new one began.
-  VoidCallback startAgain() {
-    turnDay();
-    final from = place;
-    final old = _mine[zikir.uid];
-    if (from == 0 || old == null) return () {};
-    _keep(old.at(place: 0));
-    return () {
-      final now = _mine[old.zikir];
-      if (!_gone && now?.uid == old.uid && now?.place == 0) _keep(now!.at(place: from));
-    };
-  }
-
-  /// Begins a new day when midnight has passed.
-  void turnDay() {
-    final today = dayKey(memory.now());
-    if (today == _day) return;
-    _day = today;
-    _mine.clear();
-    _others.clear();
-    notifyListeners();
-  }
-
-  final _unwritten = <String, ZikirDay>{};
-  Future<void>? _writing;
-
-  void _keep(ZikirDay row) {
-    _mine[row.zikir] = row;
-    _unwritten[row.uid] = row;
-    notifyListeners();
-    _writing ??= _write();
-  }
-
-  /// One write at a time, and only the newest words of each row.
-  Future<void> _write() async {
-    try {
-      while (_unwritten.isNotEmpty) {
-        await memory.zikirDays.put(_unwritten.remove(_unwritten.keys.first)!);
-      }
-    } finally {
-      _writing = null;
-    }
-  }
-
-  /// Waits until every tap so far is written.
-  @visibleForTesting
-  Future<void> settled() => _writing ?? Future.value();
-
-  Future<void> _readAll() async {
-    for (final row in await memory.zikirDays.all(where: 'day = ?', args: [_day])) {
-      // Only one row is counted on in; the rest are added to it.
-      if (row.here && !_mine.containsKey(row.zikir)) {
-        _mine[row.zikir] = row;
-      } else {
-        _others[row.zikir] = (_others[row.zikir] ?? 0) + row.count;
-      }
-    }
-    _ready = true;
-    await _readList();
-  }
-
-  Future<void> _readList() async {
-    final list = await memory.zikir.all();
-    if (_gone) return;
-    _list = list;
-    notifyListeners();
-  }
+  Zikir get zikir => counted;
 
   @override
-  void dispose() {
-    _gone = true;
-    memory.zikir.removeListener(_readList);
-    memory.preferences.removeListener(notifyListeners);
-    super.dispose();
-  }
+  String? get chosen => choices.chosen;
+
+  @override
+  int get number => zikir.target ?? choices.number;
+
+  @override
+  ZikirDay begin(String day) => ZikirDay(zikir: zikir.uid, day: day);
 }

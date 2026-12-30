@@ -80,12 +80,23 @@ void main() {
   });
 
   testWidgets('a screen reader hears each row and button on its own', (tester) async {
+    // Tall enough for the whole of Settings.
+    tester.view.physicalSize = const Size(412, 1600) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.reset);
     final handle = tester.ensureSemantics();
     await openApp(tester);
     expect(find.bySemanticsLabel('Write a page'), findsOneWidget);
     await tester.tap(_tab(CastleTab.settings));
     await settle(tester);
-    for (final label in ['Companion\nNova', 'Her brain\nNo key', 'Backup', 'User manual']) {
+    for (final label in [
+      'Companion\nNova',
+      'Her brain\nNo key',
+      'Backup',
+      'Zikir',
+      'Qadha',
+      'Lataif\nOff',
+      'User manual',
+    ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
     handle.dispose();

@@ -74,6 +74,7 @@ abstract final class Manual {
     '11-privacy',
     '12-zikir',
     '13-qadha',
+    '14-lataif',
   ];
 
   static const folder = 'assets/manual';

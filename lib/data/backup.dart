@@ -46,6 +46,8 @@ class Backup {
     'zikir_days',
     'prayers_missed',
     'prayers_replaced',
+    'lataif',
+    'lataif_days',
   ];
   static const _tables = ['companion', 'preferences', ...keptTables];
 
@@ -67,7 +69,10 @@ class Backup {
       return {
         for (final table in _tables)
           // `id` is this phone's own numbering and means nothing on another.
-          table: [for (final row in await txn.query(table)) _outside(table, row)],
+          table: [
+            for (final row in await txn.query(table))
+              if (!_onlyHere(table, row)) _outside(table, row),
+          ],
       };
     });
     final text = jsonEncode({
@@ -79,12 +84,16 @@ class Backup {
     return Uint8List.fromList(gzip.encode(utf8.encode(text)));
   }
 
+  /// A choice that was made for this phone, not for the next one.
+  static bool _onlyHere(String table, Cells row) =>
+      table == 'preferences' && (row['name']! as String).startsWith(Preferences.here);
+
   /// A row as it may stand in a file: a position from Google is only lent to this phone, so it stays behind, and so
-  /// does the mark that a zikir day was counted here.
+  /// does the mark that a day of zikir or of the lataif was counted here.
   static Cells _outside(String table, Cells row) => {
     ...row,
     if (table == 'places' && row['google_id'] != null) ...{'latitude': null, 'longitude': null, 'located_at': null},
-  }..removeWhere((column, _) => column == 'id' || (table == 'zikir_days' && column == 'here'));
+  }..removeWhere((column, _) => column == 'id' || (table.endsWith('_days') && column == 'here'));
 
   /// Reads and checks a file. It throws a [BackupProblem] and changes nothing.
   Future<BackupFile> read(Uint8List bytes) async {
@@ -132,7 +141,7 @@ class Backup {
       await memory.db.transaction((txn) async {
         for (final MapEntry(key: table, value: rows) in file._tables.entries) {
           for (final row in rows) {
-            if (await _take(txn, table, row)) changed++;
+            if (!_onlyHere(table, row) && await _take(txn, table, row)) changed++;
           }
         }
       });
@@ -151,6 +160,8 @@ class Backup {
       memory.zikirDays,
       memory.prayersMissed,
       memory.prayersReplaced,
+      memory.lataif,
+      memory.lataifDays,
     ]) {
       shelf.changed();
     }

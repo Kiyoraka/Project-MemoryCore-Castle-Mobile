@@ -7,6 +7,7 @@ import '../theme/castle_theme.dart';
 import '../widgets/crystal.dart';
 import '../widgets/glass.dart';
 import '../widgets/glass_chip.dart';
+import '../widgets/round_button.dart';
 import 'zikir_counter.dart';
 import 'zikir_paint.dart';
 
@@ -115,30 +116,6 @@ class _Count extends StatelessWidget {
   }
 }
 
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.tooltip, required this.icon, required this.onPressed});
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = CastleTheme.of(context);
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        fixedSize: const Size.square(52),
-        backgroundColor: theme.cardBottom,
-        disabledBackgroundColor: theme.cardBottom,
-        side: BorderSide(color: theme.cardEdge),
-      ),
-      icon: Icon(icon, color: onPressed == null ? theme.textFaint : theme.text),
-    );
-  }
-}
-
 class _CrystalLook extends StatelessWidget {
   const _CrystalLook(this.face, this.room);
 
@@ -187,11 +164,11 @@ class _CrystalLook extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Row(
                 children: [
-                  _RoundButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: face.onUndo),
+                  RoundButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: face.onUndo),
                   Expanded(
                     child: Text('Today ${face.today}', style: theme.bodySoft, textAlign: TextAlign.center),
                   ),
-                  _RoundButton(tooltip: 'Start again', icon: Icons.refresh_rounded, onPressed: face.onAgain),
+                  RoundButton(tooltip: 'Start again', icon: Icons.refresh_rounded, onPressed: face.onAgain),
                 ],
               ),
             ),
@@ -287,7 +264,7 @@ class _BeadsLook extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Row(
             children: [
-              _RoundButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: face.onUndo),
+              RoundButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: face.onUndo),
               const SizedBox(width: 10),
               Expanded(
                 child: NumberCard(label: 'Rounds', number: '${face.rounds}'),
@@ -297,7 +274,7 @@ class _BeadsLook extends StatelessWidget {
                 child: NumberCard(label: 'Today', number: '${face.today}'),
               ),
               const SizedBox(width: 10),
-              _RoundButton(tooltip: 'Start again', icon: Icons.refresh_rounded, onPressed: face.onAgain),
+              RoundButton(tooltip: 'Start again', icon: Icons.refresh_rounded, onPressed: face.onAgain),
             ],
           ),
         ),

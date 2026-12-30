@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_lock.dart';
 import '../data/key_vault.dart';
 import '../data/memory_scope.dart';
+import '../lataif/lataif_counter.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
@@ -10,6 +11,7 @@ import '../widgets/screen_page.dart';
 import 'backup_screen.dart';
 import 'brain_screen.dart';
 import 'companion_form.dart';
+import 'lataif_screen.dart';
 import 'manual_screen.dart';
 import 'map_screen.dart';
 import 'qadha_screen.dart';
@@ -59,14 +61,28 @@ class SettingsScreen extends StatelessWidget {
               names: const [KeyName.google],
               onTap: () => openMapKeySheet(context),
             ),
+            GlassRow(icon: Icons.save_alt_rounded, label: 'Backup', onTap: () => _go(context, const BackupScreen())),
+            const _LockRow(),
+          ],
+        ),
+        GlassGroup(
+          title: 'Worship',
+          rows: [
             GlassRow(
               icon: Icons.touch_app_outlined,
               label: 'Zikir',
               onTap: () => _go(context, const ZikirSettingsScreen()),
             ),
             GlassRow(icon: Icons.mosque_outlined, label: 'Qadha', onTap: () => openQadha(context)),
-            GlassRow(icon: Icons.save_alt_rounded, label: 'Backup', onTap: () => _go(context, const BackupScreen())),
-            const _LockRow(),
+            ListenableBuilder(
+              listenable: memory.preferences,
+              builder: (context, _) => GlassRow(
+                icon: Icons.flare_rounded,
+                label: 'Lataif',
+                state: LataifChoices(memory.preferences).on ? null : 'Off',
+                onTap: () => openLataif(context),
+              ),
+            ),
           ],
         ),
         GlassGroup(

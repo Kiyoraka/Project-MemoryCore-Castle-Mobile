@@ -282,6 +282,62 @@ class ReplacedPrayer extends Kept {
   Cells toRow() => {'prayer': prayer.name, 'day': day, 'minute': minute};
 }
 
+/// One of the lataif, in the colour and with the number the member gave it.
+class Latifa extends Kept {
+  Latifa({super.uid, super.id, required this.name, this.colour, this.target, required this.position});
+
+  Latifa.fromRow(super.row)
+    : name = row['name']! as String,
+      colour = row['colour'] as int?,
+      target = row['target'] as int?,
+      position = row['position']! as int,
+      super.fromRow();
+
+  final String name;
+
+  /// As alpha, red, green and blue in one number; none is the neutral light.
+  final int? colour;
+
+  /// None means it is counted on without an end.
+  final int? target;
+  final int position;
+
+  @override
+  Cells toRow() => {'name': name, 'colour': colour, 'target': target, 'position': position};
+}
+
+/// What was counted of one latifa on one day, on one phone: a [ZikirDay] on a shelf of its own.
+class LatifaDay extends ZikirDay {
+  LatifaDay({
+    super.uid,
+    super.id,
+    required String latifa,
+    required super.day,
+    super.count,
+    super.rounds,
+    super.place,
+    super.here,
+  }) : super(zikir: latifa);
+
+  LatifaDay.fromRow(Cells row) : super.fromRow({...row, 'zikir': row['latifa']});
+
+  String get latifa => zikir;
+
+  @override
+  LatifaDay at({int? count, int? rounds, required int place}) => LatifaDay(
+    uid: uid,
+    latifa: latifa,
+    day: day,
+    count: count ?? this.count,
+    rounds: rounds ?? this.rounds,
+    place: place,
+    here: here,
+  );
+
+  @override
+  Cells toRow() => {...super.toRow()..remove('zikir'), 'latifa': latifa};
+}
+
 /// Who the companion is, and whom it speaks with. There is one.
 @immutable
 class Companion {
