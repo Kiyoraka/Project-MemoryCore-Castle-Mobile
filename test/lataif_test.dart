@@ -10,6 +10,7 @@ import 'package:castlemobile/lataif/lataif_figure.dart';
 import 'package:castlemobile/lataif/the_seven.dart';
 import 'package:castlemobile/theme/aurora_glass.dart';
 import 'package:castlemobile/theme/calm_colours.dart';
+import 'package:castlemobile/widgets/glass_chip.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -249,6 +250,107 @@ void main() {
       return figure.topLeft + LataifPainter.onScreen(TheSeven.places[uid]!, figure.width);
     }
 
+    testWidgets('its own number is added in one tap, any other number is typed, and Undo takes it back', (
+      tester,
+    ) async {
+      sized(tester, const Size(412, 915));
+      final memory = await openRow(
+        tester,
+        before: (memory) async {
+          final qalbi = (await memory.lataif.all()).first;
+          await memory.lataif.put(Latifa(uid: qalbi.uid, name: qalbi.name, target: 1000, position: 1));
+        },
+      );
+      await tester.tapAt(const Offset(30, 560));
+      await settle(tester);
+      expect(find.text('Write warid'), findsNothing, reason: 'the number is not reached');
+      await tester.tap(find.text('Add 1,000'));
+      await settle(tester);
+      expect(find.text('Today 1,001'), findsOneWidget);
+      expect(find.text('1,000 / 1,000', findRichText: true), findsOneWidget);
+      final add = tester.getSize(find.ancestor(of: find.text('Add 1,000'), matching: find.byType(GlassChip)));
+      expect(add.width, lessThan(160), reason: 'as wide as its words');
+      expect(find.text('Write warid'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+      expect(find.text('Today 1'), findsOneWidget);
+      expect(find.text('Write warid'), findsNothing);
+
+      await tester.tap(find.text('Add other'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), '999');
+      await settle(tester);
+      await tester.tap(find.text('Add 999'));
+      await settle(tester);
+      expect(find.text('Today 1,000'), findsOneWidget);
+      expect(find.text('Write warid'), findsOneWidget, reason: 'exactly the number');
+      final row = (await tester.runAsync(memory.lataifDays.all))!.single;
+      expect((row.count, row.rounds, row.place), (1000, 1, 1000));
+    });
+
+    testWidgets('a warid is written after counting, opens again the same day, and is read later', (tester) async {
+      sized(tester, const Size(412, 915));
+      final memory = await openRow(tester);
+      expect(find.text('Write warid'), findsNothing);
+      await tester.tap(find.text('Add many'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), '500');
+      await settle(tester);
+      await tester.tap(find.text('Add 500'));
+      await settle(tester);
+      await tester.tap(find.text('Write warid'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), 'A quiet light.');
+      await tester.tap(find.byTooltip('Done'));
+      await settle(tester);
+      final kept = (await tester.runAsync(memory.warid.all))!.single;
+      expect((kept.latifa, kept.day, kept.words), (TheSeven.qalbi, '2026-12-30', 'A quiet light.'));
+
+      await tester.tap(find.text('Write warid'));
+      await settle(tester);
+      expect(find.text('A quiet light.'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'A quiet light, and tears.');
+      await tester.tap(find.byTooltip('Back'));
+      await settle(tester);
+      expect((await tester.runAsync(memory.warid.all))!.single.words, 'A quiet light, and tears.');
+
+      await tester.tap(find.byTooltip('Calendar'));
+      await settle(tester);
+      await tester.tap(find.text('30').first);
+      await settle(tester);
+      await tester.tap(find.text('A quiet light, and tears.'));
+      await settle(tester);
+      expect(find.byTooltip('Delete warid'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete warid'));
+      await settle(tester);
+      expect(await tester.runAsync(memory.warid.all), isEmpty);
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+      expect(await tester.runAsync(memory.warid.all), hasLength(1));
+    });
+
+    testWidgets('My warid lists every one, and fits a small phone with large letters', (tester) async {
+      sized(tester, const Size(320, 568), text: 1.6);
+      await openRow(
+        tester,
+        before: (memory) async {
+          await memory.warid.put(Warid(latifa: TheSeven.ruh, day: '2026-12-01', words: 'Older words ' * 30));
+          await memory.warid.put(Warid(latifa: TheSeven.qalbi, day: '2026-12-29', words: 'Newer words'));
+        },
+      );
+      await tester.tap(find.byTooltip('Settings'));
+      await settle(tester);
+      final list = find.byType(Scrollable).hitTestable().first;
+      await tester.scrollUntilVisible(find.text('My warid').hitTestable(), 80, scrollable: list);
+      await tester.tap(find.text('My warid').hitTestable());
+      await settle(tester);
+      expect(find.text('Newer words').hitTestable(), findsOneWidget);
+      expect(find.textContaining('Yesterday'), findsOneWidget);
+      await tester.tap(find.text('Newer words'));
+      await settle(tester);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+
     testWidgets('off at first, and no way in without the tick', (tester) async {
       sized(tester, const Size(412, 915));
       final memory = await openRow(tester, accepted: false);
@@ -451,7 +553,7 @@ void main() {
         await settle(tester);
       }
       expect(LataifChoices(memory.preferences).on, isTrue);
-      expect(find.text('88888 / 99999'), findsOneWidget);
+      expect(find.text('88,888 / 99,999'), findsOneWidget);
       final note = find.text('For guidance only. Your mursyid\'s word comes first.');
       await tester.ensureVisible(note);
       await settle(tester);

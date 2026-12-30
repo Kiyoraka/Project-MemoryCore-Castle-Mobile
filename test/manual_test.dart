@@ -76,6 +76,9 @@ void main() {
       'What I entered',
       'Enter',
       'Leave Lataif',
+      'Write warid',
+      'My warid',
+      'Add other',
       'Calendar',
     ]) {
       final named = Manual.pages.any((id) => File('${Manual.folder}/$id.md').readAsStringSync().contains(label));

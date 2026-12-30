@@ -12,7 +12,7 @@ This is the privacy policy of **MemoryCore Castle**, the Android app published b
 
 **What stays on your phone**
 
-Your companion's name and character, the name it calls you by, your talks, diary, reminders, notes, saved places, zikir, qadha, lataif and what you counted, and your choices in Settings. They are in the app's own private storage, which Android closes to other apps. They are protected by your phone's own lock. The app does not add a second lock of its own to them.
+Your companion's name and character, the name it calls you by, your talks, diary, reminders, notes, saved places, zikir, qadha, lataif, what you counted and your warid, and your choices in Settings. They are in the app's own private storage, which Android closes to other apps. They are protected by your phone's own lock. The app does not add a second lock of its own to them.
 
 With **App lock** on, the app opens only with your fingerprint, your face or your phone's PIN. Android checks that and tells the app only yes or no.
 
@@ -30,7 +30,7 @@ This goes to Anthropic or OpenAI, whichever you chose. Before the first time, th
 
 Switch off **She may read my diary**, in **Settings** under **Her brain**, and no page of your diary is sent. To stop everything, remove the key there.
 
-Your notes, saved places, zikir, qadha and lataif are never sent to the AI.
+Your notes, saved places, zikir, qadha, lataif and warid are never sent to the AI.
 
 **What goes to others**
 
@@ -77,7 +77,7 @@ We use reports only to find and fix problems and to make harmful answers less li
 
 **Backups**
 
-A backup is made only when you tap **Save a backup**, and goes only where you put it. It holds your companion, talks, diary, reminders, notes, places, zikir, qadha, lataif and what you counted, and your choices in Settings, with the last part of the map you looked at. It never holds your keys. It is not encrypted: anyone who has the file can read it.
+A backup is made only when you tap **Save a backup**, and goes only where you put it. It holds your companion, talks, diary, reminders, notes, places, zikir, qadha, lataif, what you counted and your warid, and your choices in Settings, with the last part of the map you looked at. It never holds your keys. It is not encrypted: anyone who has the file can read it.
 
 **Deleting**
 

@@ -33,12 +33,16 @@ class GlassChip extends StatelessWidget {
               onTap: onTap,
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: theme.bodySoft.copyWith(color: selected ? theme.onAccent : theme.textSoft),
+                // As wide as its words, unless its place makes it wider.
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: theme.bodySoft.copyWith(color: selected ? theme.onAccent : theme.textSoft),
+                  ),
                 ),
               ),
             ),

@@ -233,4 +233,19 @@ CREATE TABLE lataif_days (
 )''',
     'CREATE INDEX lataif_days_day ON lataif_days (day)',
   ],
+  [
+    // What came to the member's heart after the zikir of a latifa, in their own words.
+    '''
+CREATE TABLE warid (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  latifa TEXT NOT NULL,
+  day TEXT NOT NULL,
+  words TEXT NOT NULL,
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    'CREATE INDEX warid_day ON warid (day)',
+  ],
 ];

@@ -10,6 +10,7 @@ import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
 import 'lataif_sheet.dart';
+import 'warid_screens.dart';
 
 /// The member's own colour and number for each latifa, and the way out. It closes with true when Lataif was left.
 class LataifSettingsScreen extends StatelessWidget {
@@ -60,6 +61,17 @@ class LataifSettingsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
+              GlassGroup(
+                rows: [
+                  GlassRow(
+                    icon: Icons.edit_note_rounded,
+                    label: 'My warid',
+                    onTap: () =>
+                        Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const MyWaridScreen())),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               TextButton(
                 style: TextButton.styleFrom(minimumSize: const Size(96, 48)),
                 onPressed: () async {
@@ -69,7 +81,7 @@ class LataifSettingsScreen extends StatelessWidget {
                 child: Text('Leave Lataif', style: theme.body.copyWith(color: theme.textSoft)),
               ),
               Text(
-                'It switches Lataif off and hides it. What you counted stays.',
+                'It switches Lataif off and hides it. What you counted and wrote stays.',
                 style: theme.bodySoft,
                 textAlign: TextAlign.center,
               ),

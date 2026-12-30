@@ -338,6 +338,24 @@ class LatifaDay extends ZikirDay {
   Cells toRow() => {...super.toRow()..remove('zikir'), 'latifa': latifa};
 }
 
+/// What came to the member's heart after the zikir of a latifa, in their own words.
+class Warid extends Kept {
+  Warid({super.uid, super.id, required this.latifa, required this.day, required this.words});
+
+  Warid.fromRow(super.row)
+    : latifa = row['latifa']! as String,
+      day = row['day']! as String,
+      words = row['words']! as String,
+      super.fromRow();
+
+  final String latifa;
+  final String day;
+  final String words;
+
+  @override
+  Cells toRow() => {'latifa': latifa, 'day': day, 'words': words};
+}
+
 /// Who the companion is, and whom it speaks with. There is one.
 @immutable
 class Companion {

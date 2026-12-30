@@ -78,8 +78,8 @@ class _BackupScreenState extends State<BackupScreen> {
                 Text('Save to a file', style: theme.title),
                 const SizedBox(height: 4),
                 Text(
-                  'Your companion, chats, diary, reminders, notes, places, what you counted and your choices, in one file you '
-                  'keep. '
+                  'Your companion, chats, diary, reminders, notes, places, what you counted, your warid and your choices, in '
+                  'one file you keep. '
                   'Your keys are never in it. Anyone who has the file can read it, so keep it somewhere safe.',
                   style: theme.bodySoft,
                 ),
@@ -158,9 +158,11 @@ class _Holds extends StatelessWidget {
               ('zikir_days', 'Days of zikir', Icons.touch_app_outlined),
               ('prayers_replaced', 'Replaced prayers', Icons.mosque_outlined),
               ('lataif_days', 'Days of lataif', Icons.flare_rounded),
+              ('warid', 'Warid', Icons.edit_note_rounded),
             ])
               // What not everyone uses is named only when the file has it.
-              if (!const ['zikir_days', 'prayers_replaced', 'lataif_days'].contains(table) || file.count(table) > 0)
+              if (!const ['zikir_days', 'prayers_replaced', 'lataif_days', 'warid'].contains(table) ||
+                  file.count(table) > 0)
                 GlassRow(icon: icon, label: label, state: '${file.count(table)}'),
           ],
         ),

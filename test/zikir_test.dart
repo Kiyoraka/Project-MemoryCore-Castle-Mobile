@@ -90,6 +90,24 @@ void main() {
       expect((c.place, c.today), (1, 3), reason: 'a new round had begun');
     });
 
+    test('many added at once are whole rounds, and the count of the day is exact', () async {
+      final c = await counter();
+      await c.choices.setNumber(33);
+      c.count();
+      var back = c.add(100);
+      expect((c.place, c.rounds, c.today), (33, 3, 101));
+      back();
+      expect((c.place, c.rounds, c.today), (1, 0, 1));
+      c.add(32);
+      expect((c.place, c.rounds, c.today), (33, 1, 33), reason: 'it stands at the number, as after the last tap');
+      c.add(33);
+      expect((c.place, c.rounds, c.today), (33, 2, 66));
+      back = c.add(5);
+      c.count();
+      back();
+      expect((c.place, c.today), (6, 72), reason: 'something was counted since');
+    });
+
     test('a closed app loses nothing, and midnight begins a new day', () async {
       final c = await counter();
       for (var i = 0; i < 40; i++) {

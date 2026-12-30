@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../calendar/month_book.dart';
 import '../data/castle_memory.dart';
+import '../data/kept.dart';
 import '../data/memory_scope.dart';
 import '../dates.dart';
 import '../lataif/lataif_figure.dart';
@@ -11,6 +12,7 @@ import '../numbers.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
+import 'warid_screens.dart';
 
 Future<void> openCalendar(BuildContext context) =>
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const CalendarScreen()));
@@ -43,6 +45,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _memory.prayersReplaced,
     _memory.lataif,
     _memory.lataifDays,
+    _memory.warid,
     _memory.preferences,
   ]);
 
@@ -233,7 +236,7 @@ class _DayCell extends StatelessWidget {
     final ahead = key.compareTo(dayKey(today)) > 0;
     final here = [
       for (final kind in book.kinds)
-        if (book[key].countOf(kind) > 0) kind,
+        if (book[key].has(kind)) kind,
     ];
     final share = only == null ? 0.0 : book.shareOf(only!, key);
     final light = share == 0 ? null : theme.marks[only!.mark % theme.marks.length].withValues(alpha: 0.2 + 0.8 * share);
@@ -354,7 +357,11 @@ Future<void> _openDay(BuildContext context, String day) async {
   final memory = MemoryScope.of(context);
   final book = await MonthBook.read(memory, DateTime.parse(day));
   if (!context.mounted) return;
-  await showCastleSheet<void>(context, (_) => _DaySheet(day: day, now: memory.now(), entry: book[day]));
+  final open = await showCastleSheet<({Latifa latifa, Warid warid})>(
+    context,
+    (_) => _DaySheet(day: day, now: memory.now(), entry: book[day]),
+  );
+  if (open != null && context.mounted) await openWrittenWarid(context, open.latifa, open.warid);
 }
 
 /// Everything of one day.
@@ -388,7 +395,7 @@ class _DaySheet extends StatelessWidget {
               ),
           ],
         ),
-      if (entry.lataif.isNotEmpty)
+      if (entry.has(Worship.lataif))
         _Part(
           kind: Worship.lataif,
           rows: [
@@ -399,6 +406,7 @@ class _DaySheet extends StatelessWidget {
                 value: grouped(count),
               ),
           ],
+          under: [for (final written in entry.warid) _WaridRow(written)],
         ),
     ];
     return Column(
@@ -423,12 +431,47 @@ class _DaySheet extends StatelessWidget {
   }
 }
 
+/// The beginning of a warid. A tap opens it.
+class _WaridRow extends StatelessWidget {
+  const _WaridRow(this.written);
+
+  final ({Latifa latifa, Warid warid}) written;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CastleTheme.of(context);
+    return TapArea(
+      radius: 12,
+      onTap: () => Navigator.pop(context, written),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.only(left: 19, top: 8, bottom: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Warid, ${written.latifa.name}', style: theme.bodySoft),
+                  Text(written.warid.words, style: theme.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: theme.textSoft),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Part extends StatelessWidget {
-  const _Part({required this.kind, this.sum, required this.rows});
+  const _Part({required this.kind, this.sum, required this.rows, this.under = const []});
 
   final Worship kind;
   final String? sum;
   final List<({Widget? dot, String name, String value})> rows;
+  final List<Widget> under;
 
   @override
   Widget build(BuildContext context) {
@@ -462,6 +505,7 @@ class _Part extends StatelessWidget {
                 ),
               ),
             ),
+          ...under,
         ],
       ),
     );

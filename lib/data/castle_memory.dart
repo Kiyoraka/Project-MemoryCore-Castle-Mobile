@@ -83,6 +83,14 @@ class CastleMemory {
         wiped: const {'count': 0, 'rounds': 0, 'place': 0},
         order: 'day, id',
       ),
+      warid = Shelf(
+        db,
+        now,
+        'warid',
+        Warid.fromRow,
+        wiped: const {'words': ''},
+        order: 'day DESC, made_at DESC, id DESC',
+      ),
       companion = CompanionCard(db, now),
       preferences = Preferences(db, now),
       keys = KeyVault(db, now, phone: lock);
@@ -103,6 +111,7 @@ class CastleMemory {
   final Shelf<ReplacedPrayer> prayersReplaced;
   final Shelf<Latifa> lataif;
   final Shelf<LatifaDay> lataifDays;
+  final Shelf<Warid> warid;
   final CompanionCard companion;
   final Preferences preferences;
   final KeyVault keys;

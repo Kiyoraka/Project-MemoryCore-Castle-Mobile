@@ -21,6 +21,7 @@ Future<void> _fill(CastleMemory memory) async {
   await memory.prayersReplaced.put(ReplacedPrayer(prayer: Prayer.isyak, day: '2026-11-30', minute: 1200));
   final qalbi = (await memory.lataif.all()).first;
   await memory.lataifDays.put(LatifaDay(latifa: qalbi.uid, day: '2026-12-29', count: 5));
+  await memory.warid.put(Warid(latifa: qalbi.uid, day: '2026-12-20', words: 'A private word'));
 }
 
 void main() {
@@ -36,6 +37,7 @@ void main() {
     expect(book['2026-12-29'].zikir, [(name: 'Selawat', count: 100), (name: 'Subhanallah', count: 33)]);
     expect(book['2026-12-29'].prayers, [(prayer: Prayer.subuh, minute: 365), (prayer: Prayer.zohor, minute: 812)]);
     expect(book['2026-12-29'].lataif, isEmpty);
+    expect(book['2026-12-20'].warid, isEmpty, reason: 'nothing of Lataif shows while it is off');
     expect(book['2026-11-30'].countOf(Worship.qadha), 0, reason: 'another month');
     expect(book.shareOf(Worship.zikir, '2026-12-29'), 1);
     expect(book.shareOf(Worship.zikir, '2026-12-28'), closeTo(7 / 133, 0.001));
@@ -44,6 +46,8 @@ void main() {
     await LataifChoices(memory.preferences).setOn(true);
     book = await MonthBook.read(memory, december);
     expect(book.kinds, Worship.values);
+    expect(book['2026-12-20'].warid.single.warid.words, 'A private word');
+    expect(book['2026-12-20'].has(Worship.lataif), isTrue);
     expect([for (final l in book['2026-12-29'].lataif) (l.latifa.name, l.count)], [('Qalbi', 5)]);
     expect((await MonthBook.read(memory, DateTime(2026, 11)))['2026-11-30'].countOf(Worship.qadha), 1);
   });

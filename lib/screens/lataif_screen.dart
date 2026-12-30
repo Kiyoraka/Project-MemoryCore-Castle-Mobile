@@ -7,6 +7,7 @@ import '../data/kept.dart';
 import '../data/memory_scope.dart';
 import '../lataif/lataif_counter.dart';
 import '../lataif/lataif_figure.dart';
+import '../numbers.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass_chip.dart';
@@ -14,7 +15,9 @@ import '../widgets/round_button.dart';
 import '../zikir/tremble.dart';
 import 'calendar_screen.dart';
 import 'lataif_settings_screen.dart';
+import 'lataif_sheet.dart';
 import 'lataif_warning.dart';
+import 'warid_screens.dart';
 
 /// The one way to the page. It asks first, until the member has accepted the warning on this phone.
 Future<void> openLataif(BuildContext context) async {
@@ -63,7 +66,17 @@ class _LataifScreenState extends State<_LataifScreen> with WidgetsBindingObserve
     super.dispose();
   }
 
+  Future<void> _addMany([int? own]) async {
+    final many = own ?? await askHowMany(context);
+    if (many == null || !mounted) return;
+    final name = _counter.latifa.name;
+    final back = _counter.add(many);
+    sayLine(context, '${grouped(many)} added to $name.', action: 'Undo', onAction: back);
+  }
+
   void _count() {
+    // An Undo of something older is of no use once a new one is counted.
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     if (_counter.count() && _counter.choices.trembles) unawaited(tremble());
   }
 
@@ -122,6 +135,7 @@ class _LataifScreenState extends State<_LataifScreen> with WidgetsBindingObserve
                         onElsewhere: _count,
                       ),
                       _Count(_counter),
+                      _After(_counter, onAdd: _addMany),
                       _Under(_counter, onChoose: _choose, onAgain: _startAgain),
                     ],
                   ),
@@ -133,6 +147,39 @@ class _LataifScreenState extends State<_LataifScreen> with WidgetsBindingObserve
       },
     ),
   );
+}
+
+/// Adds many at once, and, when the counting is done, the way to write what came of it.
+class _After extends StatelessWidget {
+  const _After(this.counter, {required this.onAdd});
+
+  final LataifCounter counter;
+  final Future<void> Function([int? own]) onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final number = counter.number;
+    final done = number == null ? counter.today > 0 : counter.rounds > 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          if (number != null)
+            GlassChip(label: 'Add ${grouped(number)}', selected: false, onTap: () => unawaited(onAdd(number))),
+          GlassChip(label: number == null ? 'Add many' : 'Add other', selected: false, onTap: () => unawaited(onAdd())),
+          if (done)
+            GlassChip(
+              label: 'Write warid',
+              selected: true,
+              onTap: () => unawaited(openWarid(context, latifa: counter.latifa, day: counter.day)),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The chosen latifa's name, and its count.
@@ -162,12 +209,12 @@ class _Count extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text.rich(
               TextSpan(
-                text: '${counter.place}',
+                text: grouped(counter.place),
                 style: theme.number(56),
                 children: [
                   if (counter.number case final number?)
                     TextSpan(
-                      text: ' / $number',
+                      text: ' / ${grouped(number)}',
                       style: theme.title.copyWith(color: theme.textSoft),
                     ),
                 ],
@@ -202,7 +249,7 @@ class _Under extends StatelessWidget {
             children: [
               RoundButton(tooltip: 'Undo', icon: Icons.undo_rounded, onPressed: begun ? counter.undo : null),
               Expanded(
-                child: Text('Today ${counter.today}', style: theme.bodySoft, textAlign: TextAlign.center),
+                child: Text('Today ${grouped(counter.today)}', style: theme.bodySoft, textAlign: TextAlign.center),
               ),
               RoundButton(tooltip: 'Start again', icon: Icons.refresh_rounded, onPressed: begun ? onAgain : null),
             ],

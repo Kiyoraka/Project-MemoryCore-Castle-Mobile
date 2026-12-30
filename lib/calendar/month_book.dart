@@ -20,11 +20,14 @@ enum Worship {
 
 /// What was done on one day.
 class WorshipDay {
-  const WorshipDay({this.zikir = const [], this.prayers = const [], this.lataif = const []});
+  const WorshipDay({this.zikir = const [], this.prayers = const [], this.lataif = const [], this.warid = const []});
 
   final List<({String name, int count})> zikir;
   final List<({Prayer prayer, int minute})> prayers;
   final List<({Latifa latifa, int count})> lataif;
+  final List<({Latifa latifa, Warid warid})> warid;
+
+  bool has(Worship kind) => countOf(kind) > 0 || (kind == Worship.lataif && warid.isNotEmpty);
 
   int countOf(Worship kind) => switch (kind) {
     Worship.zikir => zikir.fold(0, (sum, z) => sum + z.count),
@@ -47,17 +50,23 @@ class MonthBook {
     final on = LataifChoices(memory.preferences).on;
     final lataif = on ? await memory.lataif.all() : const <Latifa>[];
     final lataifDays = on ? _byDay(await of(memory.lataifDays)) : const <String, List<LatifaDay>>{};
+    final written = on ? await of(memory.warid) : const <Warid>[];
     return MonthBook._(
       [
         for (final kind in Worship.values)
           if (kind != Worship.lataif || on) kind,
       ],
       {
-        for (final day in {...zikirDays.keys, ...prayers.keys, ...lataifDays.keys})
+        for (final day in {...zikirDays.keys, ...prayers.keys, ...lataifDays.keys, for (final w in written) w.day})
           day: WorshipDay(
             zikir: ZikirTotals(zikirDays[day] ?? const [], memory.now()).named(zikir),
             prayers: prayers[day] ?? const [],
             lataif: lataifOn(day, lataif, lataifDays[day] ?? const []),
+            warid: [
+              for (final latifa in lataif)
+                for (final w in written)
+                  if (w.day == day && w.latifa == latifa.uid) (latifa: latifa, warid: w),
+            ],
           ),
       },
     );

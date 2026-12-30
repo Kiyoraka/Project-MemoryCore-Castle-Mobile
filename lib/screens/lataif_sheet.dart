@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/kept.dart';
 import '../data/memory_scope.dart';
 import '../lataif/lataif_figure.dart';
+import '../numbers.dart';
 import '../theme/calm_colours.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
@@ -15,6 +16,51 @@ Future<void> openLatifaSheet(BuildContext context, Latifa latifa) async {
   final memory = MemoryScope.of(context);
   final changed = await showCastleSheet<Latifa>(context, (_) => _LatifaForm(latifa));
   if (changed != null) await memory.lataif.put(changed);
+}
+
+/// Asks how many were counted, to add them at once. None when it was closed.
+Future<int?> askHowMany(BuildContext context) => showCastleSheet<int>(context, (_) => const _ManyForm());
+
+class _ManyForm extends StatefulWidget {
+  const _ManyForm();
+
+  @override
+  State<_ManyForm> createState() => _ManyFormState();
+}
+
+class _ManyFormState extends State<_ManyForm> {
+  final _many = TextEditingController();
+
+  @override
+  void dispose() {
+    _many.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final many = readNumber(_many.text);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Add what you counted', style: CastleTheme.of(context).title),
+        const SizedBox(height: 16),
+        GlassField(
+          controller: _many,
+          hint: 'How many',
+          autofocus: true,
+          digits: true,
+          maxLength: ZikirChoices.numberLength,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 20),
+        AccentButton(
+          label: many == null ? 'Add' : 'Add ${grouped(many)}',
+          onPressed: many == null ? null : () => Navigator.pop(context, many),
+        ),
+      ],
+    );
+  }
 }
 
 class _LatifaForm extends StatefulWidget {

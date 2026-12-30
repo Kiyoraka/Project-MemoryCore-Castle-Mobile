@@ -43,6 +43,9 @@ abstract class DayCounter<T extends Kept> extends ChangeNotifier {
   bool get ready => _ready && _list.isNotEmpty;
   List<T> get list => _list;
 
+  /// The day that is counted on (`YYYY-MM-DD`).
+  String get day => _day;
+
   /// The one that is counted now.
   T get counted => _list.firstWhere((one) => one.uid == chosen, orElse: () => _list.first);
   int get today => (_others[counted.uid] ?? 0) + (_mine[counted.uid]?.count ?? 0);
@@ -64,6 +67,23 @@ abstract class DayCounter<T extends Kept> extends ChangeNotifier {
     final reached = next == number;
     _keep(old.at(count: old.count + 1, rounds: old.rounds + (reached ? 1 : 0), place: next));
     return reached;
+  }
+
+  /// Adds [many] at once, for one who counted on beads. Whole rounds in it are rounds, and then the round stands at its
+  /// number, finished, as it does after the last tap. The answer takes them back; it does nothing once something else
+  /// was counted.
+  VoidCallback add(int many) {
+    turnDay();
+    final old = _mine[counted.uid] ?? begin(_day);
+    final number = this.number;
+    final from = number != null && place >= number ? 0 : place;
+    final total = from + many;
+    final rounds = number == null ? 0 : total ~/ number;
+    final made = old.at(count: old.count + many, rounds: old.rounds + rounds, place: rounds > 0 ? number! : total);
+    _keep(made);
+    return () {
+      if (!_gone && identical(_mine[made.zikir], made)) _keep(old);
+    };
   }
 
   /// Takes the last one back, within the round.

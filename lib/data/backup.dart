@@ -48,6 +48,7 @@ class Backup {
     'prayers_replaced',
     'lataif',
     'lataif_days',
+    'warid',
   ];
   static const _tables = ['companion', 'preferences', ...keptTables];
 
@@ -162,6 +163,7 @@ class Backup {
       memory.prayersReplaced,
       memory.lataif,
       memory.lataifDays,
+      memory.warid,
     ]) {
       shelf.changed();
     }
