@@ -10,6 +10,8 @@ import '../data/kept.dart';
 import '../data/memory_scope.dart';
 import '../dates.dart';
 import '../theme/castle_theme.dart';
+import '../voice/eleven_labs.dart';
+import '../voice/her_voice.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/castle_tab_bar.dart';
 import '../widgets/companion_name.dart';
@@ -231,6 +233,7 @@ class HerWords extends StatelessWidget {
           if (line case final line?)
             Row(
               children: [
+                _SpeakButton(line: line),
                 _SmallButton(
                   icon: Icons.flag_outlined,
                   tooltip: 'Report',
@@ -240,6 +243,59 @@ class HerWords extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Reads one answer aloud, or stops it. Only there once there is a key and a voice.
+class _SpeakButton extends StatelessWidget {
+  const _SpeakButton({required this.line});
+
+  final ChatLine line;
+
+  Future<void> _speak(BuildContext context, HerVoice voice) async {
+    final length = line.words.length;
+    if (length > HerVoice.longAnswer) {
+      final theme = CastleTheme.of(context);
+      final yes = await showCastleSheet<bool>(
+        context,
+        (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('A long answer', style: theme.title),
+            const SizedBox(height: 4),
+            Text(
+              'It has $length letters, and speaking it uses about as much of your ElevenLabs credit.',
+              style: theme.bodySoft,
+            ),
+            const SizedBox(height: 16),
+            AccentButton(label: 'Speak it', onPressed: () => Navigator.pop(context, true)),
+          ],
+        ),
+      );
+      if (yes != true) return;
+    }
+    try {
+      await voice.speak(line.uid, line.words);
+    } on VoiceProblem catch (e) {
+      if (context.mounted) sayLine(context, e.words);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final voice = VoiceScope.of(context);
+    return ListenableBuilder(
+      listenable: voice.memory.keys,
+      builder: (context, _) {
+        if (!voice.ready) return const SizedBox.shrink();
+        final speaking = voice.speaking == line.uid;
+        return _SmallButton(
+          icon: speaking ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
+          tooltip: speaking ? 'Stop speaking' : 'Speak',
+          onPressed: () => speaking ? voice.stop() : _speak(context, voice),
+        );
+      },
     );
   }
 }
@@ -377,6 +433,7 @@ Future<void> _openLineSheet(BuildContext context, ChatLine line) async {
 
 void _delete(BuildContext context, CastleMemory memory, ChatLine line) {
   unawaited(memory.chat.remove(line.uid));
+  unawaited(VoiceScope.of(context).forget(line.uid));
   sayLine(context, 'Deleted.', action: 'Undo', onAction: () => unawaited(memory.chat.put(line)));
 }
 

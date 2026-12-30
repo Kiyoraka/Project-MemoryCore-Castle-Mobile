@@ -127,6 +127,11 @@ class CastleTheme {
       brightness: brightness,
       fontFamily: fontFamily,
       scaffoldBackgroundColor: backdropBottom,
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStatePropertyAll(onAccent),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accentEnd : cardBottom),
+        trackOutlineColor: WidgetStatePropertyAll(cardEdge),
+      ),
       colorScheme: ColorScheme.fromSeed(
         seedColor: accent,
         brightness: brightness,

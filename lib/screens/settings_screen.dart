@@ -9,6 +9,7 @@ import 'brain_screen.dart';
 import 'companion_form.dart';
 import 'map_screen.dart';
 import 'report_sheet.dart';
+import 'voice_screen.dart';
 
 /// The companion, the member's own keys, the backup, and help.
 class SettingsScreen extends StatelessWidget {
@@ -40,7 +41,12 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => _go(context, const BrainScreen()),
               ),
             ),
-            const GlassRow(icon: Icons.graphic_eq_rounded, label: 'Her voice', state: 'No key'),
+            _KeyRow(
+              icon: Icons.graphic_eq_rounded,
+              label: 'Her voice',
+              names: const [KeyName.elevenlabs],
+              onTap: () => _go(context, const VoiceScreen()),
+            ),
             _KeyRow(
               icon: Icons.map_outlined,
               label: 'Map key',

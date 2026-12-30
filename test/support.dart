@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,7 @@ import 'package:castlemobile/main.dart';
 import 'package:castlemobile/map/castle_map.dart';
 import 'package:castlemobile/theme/aurora_glass.dart';
 import 'package:castlemobile/theme/castle_theme.dart';
+import 'package:castlemobile/voice/her_voice.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,6 +141,7 @@ Future<CastleMemory> openApp(
   CastleMap Function()? makeMap,
   Brain Function(BrainMaker maker)? brainOf,
   HttpClient Function()? reportConnect,
+  HerVoice Function(CastleMemory memory)? voiceOf,
   bool opened = true,
 }) async {
   final kept = memory ?? (await tester.runAsync(emptyMemory))!;
@@ -152,6 +155,7 @@ Future<CastleMemory> openApp(
       makeMap: makeMap ?? FakeMap.new,
       brainOf: brainOf ?? Brain.of,
       reportConnect: reportConnect ?? noInternet,
+      voiceOf: voiceOf ?? (memory) => HerVoice(memory, player: FakePlayer()),
     ),
   );
   await settle(tester);
@@ -172,6 +176,33 @@ Future<void> settle(WidgetTester tester) async {
 
 /// Widget tests replace HttpClient with one that refuses everything; this is the true one again.
 class _RealHttp extends HttpOverrides {}
+
+/// A player that writes down what it was given. A line ends when the test says so, or at once.
+class FakePlayer extends PhonePlayer {
+  FakePlayer({this.holds = false});
+
+  final bool holds;
+  final played = <String>[];
+  Completer<bool>? _now;
+  late final _folder = Directory.systemTemp.createTempSync('castle_voice');
+
+  @override
+  Future<Directory> folder() async => _folder;
+
+  @override
+  Future<bool> play(String source) {
+    played.add(source);
+    if (!holds) return Future.value(true);
+    return (_now = Completer<bool>()).future;
+  }
+
+  void ends() => _now?.complete(true);
+
+  @override
+  Future<void> stop() async {
+    if (_now case final now? when !now.isCompleted) now.complete(false);
+  }
+}
 
 /// Anthropic or OpenAI, played by a small server on this computer. [answer] decides what it says.
 class FakeService {

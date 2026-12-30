@@ -11,7 +11,10 @@ import 'talking.dart';
 
 /// The talk itself: sends, listens, stops. It lives above the screens, so an answer goes on while another tab is open.
 class Talk extends ChangeNotifier {
-  Talk(this.memory, this.brainOf);
+  Talk(this.memory, this.brainOf, {this.onAnswered});
+
+  /// Told of each answer that came whole.
+  final void Function(ChatLine line)? onAnswered;
 
   final CastleMemory memory;
   final Brain Function(BrainMaker maker) brainOf;
@@ -103,7 +106,10 @@ class Talk extends ChangeNotifier {
       _problem = BrainProblem('${memory.companion.value?.name ?? 'The brain'} was not able to answer that one.');
     } else if (words.isNotEmpty) {
       // Kept before the page lets go of the words, so they never blink away.
-      await memory.chat.put(ChatLine(fromMember: false, words: words, cutShort: ending == BrainEnding.cutShort));
+      final line = await memory.chat.put(
+        ChatLine(fromMember: false, words: words, cutShort: ending == BrainEnding.cutShort),
+      );
+      if (ending == BrainEnding.whole) onAnswered?.call(line);
     }
     _soFar = '';
     _busy = false;
