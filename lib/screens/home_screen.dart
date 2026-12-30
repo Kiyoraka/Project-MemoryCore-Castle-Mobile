@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../brain/chosen_brain.dart';
 import '../data/kept.dart';
 import '../data/memory_scope.dart';
 import '../dates.dart';
@@ -10,6 +11,7 @@ import '../widgets/crystal.dart';
 import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
 import 'diary_screens.dart';
+import 'save_diary_screen.dart';
 
 /// The companion, the newest diary page, and what is next.
 class HomeScreen extends StatelessWidget {
@@ -86,6 +88,7 @@ class _DiaryHomeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = CastleTheme.of(context);
+    final memory = MemoryScope.of(context);
     final page = this.page;
     return GlassCard(
       padding: EdgeInsets.zero,
@@ -116,7 +119,22 @@ class _DiaryHomeCard extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 16),
-              AccentButton(label: 'Write a page', onPressed: () => openDiaryEditor(context)),
+              // With a brain, she writes the day from the talk; without one, the member writes it.
+              ListenableBuilder(
+                listenable: Listenable.merge([memory.keys, memory.preferences]),
+                builder: (context, _) => ChosenBrain(memory).maker == null
+                    ? AccentButton(label: 'Write a page', onPressed: () => openDiaryEditor(context))
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AccentButton(label: 'Save diary', onPressed: () => openSaveDiary(context)),
+                          TextButton(
+                            onPressed: () => openDiaryEditor(context),
+                            child: Text('Write a page myself', style: theme.body.copyWith(color: theme.accent)),
+                          ),
+                        ],
+                      ),
+              ),
             ],
           ),
         ),

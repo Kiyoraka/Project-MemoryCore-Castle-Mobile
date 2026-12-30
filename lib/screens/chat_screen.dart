@@ -16,6 +16,7 @@ import '../widgets/companion_name.dart';
 import '../widgets/crystal.dart';
 import '../widgets/glass.dart';
 import 'brain_screen.dart';
+import 'save_diary_screen.dart';
 
 /// The talk with the companion.
 class ChatScreen extends StatefulWidget {
@@ -78,12 +79,13 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Column(
         children: [
           const GlassCard(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: EdgeInsets.fromLTRB(16, 6, 6, 6),
             child: Row(
               children: [
                 Crystal(size: 36),
                 SizedBox(width: 14),
                 Expanded(child: CompanionName()),
+                _SaveDiaryButton(),
               ],
             ),
           ),
@@ -109,6 +111,18 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
     );
   }
+}
+
+/// The day's talk becomes a diary page, from here too.
+class _SaveDiaryButton extends StatelessWidget {
+  const _SaveDiaryButton();
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Save diary',
+    icon: Icon(Icons.menu_book_outlined, color: CastleTheme.of(context).textSoft),
+    onPressed: () => openSaveDiary(context),
+  );
 }
 
 /// Newest at the bottom. The list is built from there up, so it opens on what was said last.
