@@ -1,0 +1,311 @@
+{
+  "about": "Made by tool/castle_link_examples.py. Rules: docs/castle-link.md. Nothing here is real.",
+  "code": {
+    "text": "castle-link:eyJ2IjoxLCJjYXN0bGUiOiIwYTFiMmMzZC00ZTVmLTRhNmItOGM3ZC04ODk5YWFiYmNjZGQiLCJuYW1lIjoiU3R1ZHkgUEMiLCJwaG9uZSI6IjZmMWQyYzNiLTRhNTktNGU2OC04ZjcwLTExMjIzMzQ0NTU2NiIsInNlY3JldCI6IkFBRUNBd1FGQmdjSUNRb0xEQTBPRHhBUkVoTVVGUllYR0JrYUd4d2RIaDgiLCJob3N0cyI6WyIxOTIuMTY4LjEuMjAiXSwicG9ydCI6NDcxMTd9",
+    "means": {
+      "v": 1,
+      "castle": "0a1b2c3d-4e5f-4a6b-8c7d-8899aabbccdd",
+      "name": "Study PC",
+      "phone": "6f1d2c3b-4a59-4e68-8f70-112233445566",
+      "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "hosts": [
+        "192.168.1.20"
+      ],
+      "port": 47117
+    }
+  },
+  "keys": {
+    "phone>castle": "oT3fARdojBo7gYEHXzKBeBHI3AhqBg4LeLVLJDdUgvk",
+    "castle>phone": "bOQLDVGriRsIdYoyP4CGWoXKpSjT9QozMyQt64Ex19Q",
+    "find": "Cadjtzk9FGoo_kSdb1izd6XfGfeON2_pRytQdWuT6eI"
+  },
+  "sealed": [
+    {
+      "way": "phone>castle",
+      "question": null,
+      "additionalData": "castle-link/1|phone>castle|6f1d2c3b-4a59-4e68-8f70-112233445566|1",
+      "plain": "{\"kind\":\"hello\",\"name\":\"My phone\",\"now\":1798620000000}",
+      "sealed": {
+        "v": 1,
+        "phone": "6f1d2c3b-4a59-4e68-8f70-112233445566",
+        "n": 1,
+        "iv": "AAAAAAAAAAAAAAAA",
+        "box": "05HCERKxPzMgrT1UkW4AfUM2Tdv_F7-Aj7uPtGRKClDfib-RGerYslD5SelkR1ykskLWDFLc2TlRLkNtCZCasxOQf-XQGA"
+      }
+    },
+    {
+      "way": "castle>phone",
+      "question": 1,
+      "additionalData": "castle-link/1|castle>phone|6f1d2c3b-4a59-4e68-8f70-112233445566|1|1",
+      "plain": "{\"kind\":\"hello\",\"name\":\"Study PC\",\"now\":1798620000500,\"companion\":\"Nova\",\"member\":\"Sam\"}",
+      "sealed": {
+        "v": 1,
+        "phone": "6f1d2c3b-4a59-4e68-8f70-112233445566",
+        "n": 1,
+        "iv": "AQEBAQEBAQEBAQEB",
+        "box": "jGd-Y8_VD0Rbi8uzQ0fl3c0S0NrRRaXLRFCEgnfa9MFj--H1b5cLjFXRFeqPXO05LgjB4Mw1G1zahCV2AhTuX-l5n-yqQryyms0AE85ab32vbl_ojnWcX4TGCD6Ncl1VXRoAQMjmzUU"
+      }
+    },
+    {
+      "way": "phone>castle",
+      "question": null,
+      "additionalData": "castle-link/1|phone>castle|6f1d2c3b-4a59-4e68-8f70-112233445566|2",
+      "plain": "{\"kind\":\"say\",\"id\":\"11111111-1111-4111-8111-111111111111\",\"words\":\"Selamat malam, 世界 🌙\"}",
+      "sealed": {
+        "v": 1,
+        "phone": "6f1d2c3b-4a59-4e68-8f70-112233445566",
+        "n": 2,
+        "iv": "AgICAgICAgICAgIC",
+        "box": "6ROer__ZRPfbUefvYqvnG_vdOh0PPpV9Hrk1TYN-WJRwb9Vf2Bu40K2N721jOeKSCID7IbIkxnvoyzakxpMx4NVSUXsQz0YFK57aCNY79OrD3X-tgTXcl7qaI3rQHusITB0dlUpiS3JXA02UP7U_"
+      }
+    }
+  ],
+  "find": {
+    "r": "aaaaaaaaaaaaaaaaaaaaaA",
+    "port": 47117,
+    "ask": "OBa9hBwktrTzWz-wZaonxNSbER4M-II_wSmAv9QbrHs",
+    "here": "R1xMd5h5l3pGVEE4RbMobY4l9eNHIGx2wZwh2wn3xz4"
+  },
+  "merge": [
+    {
+      "why": "only the phone changed",
+      "phone": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 200,
+        "base": 100,
+        "words": "new"
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 100,
+        "base": 100,
+        "words": "old"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 200,
+          "words": "new"
+        }
+      ],
+      "kept": []
+    },
+    {
+      "why": "the same words on both",
+      "phone": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 200,
+        "base": 100,
+        "words": "same"
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 300,
+        "base": 100,
+        "words": "same"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 300,
+          "words": "same"
+        }
+      ],
+      "kept": []
+    },
+    {
+      "why": "a change is stronger than a delete",
+      "phone": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 400,
+        "base": 100,
+        "deleted": true
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 200,
+        "base": 100,
+        "words": "changed"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 200,
+          "words": "changed"
+        }
+      ],
+      "kept": []
+    },
+    {
+      "why": "deleted here, untouched there",
+      "phone": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 400,
+        "base": 100,
+        "deleted": true
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 100,
+        "base": 100,
+        "words": "old"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 400,
+          "deleted": true
+        }
+      ],
+      "kept": []
+    },
+    {
+      "why": "both changed a note: the newer stands",
+      "phone": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 300,
+        "base": 100,
+        "words": "phone"
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 200,
+        "base": 100,
+        "words": "castle"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 300,
+          "words": "phone"
+        }
+      ],
+      "kept": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 200,
+          "words": "castle"
+        }
+      ]
+    },
+    {
+      "why": "both changed a note in the same moment: the Castle's stands",
+      "phone": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 300,
+        "base": 100,
+        "words": "phone"
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 300,
+        "base": 100,
+        "words": "castle"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 300,
+          "words": "castle"
+        }
+      ],
+      "kept": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 300,
+          "words": "phone"
+        }
+      ]
+    },
+    {
+      "why": "both changed a page: both are kept",
+      "phone": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "diary",
+        "editedAt": 300,
+        "base": 100,
+        "words": "from the phone",
+        "day": "2026-12-30",
+        "title": "Mine"
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "diary",
+        "editedAt": 400,
+        "base": 100,
+        "words": "from the Castle",
+        "day": "2026-12-30",
+        "title": "Hers"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "diary",
+          "editedAt": 400,
+          "words": "from the Castle",
+          "day": "2026-12-30",
+          "title": "Hers"
+        },
+        {
+          "uid": "a5f770a2-7b81-5671-be3c-2772d884a85d",
+          "type": "diary",
+          "editedAt": 300,
+          "words": "from the phone",
+          "day": "2026-12-30",
+          "title": "Mine"
+        }
+      ],
+      "kept": []
+    },
+    {
+      "why": "the first time, the same words are one",
+      "phone": {
+        "uid": "22222222-2222-4222-8222-222222222222",
+        "type": "note",
+        "editedAt": 300,
+        "words": "Milk, eggs "
+      },
+      "castle": {
+        "uid": "11111111-1111-4111-8111-111111111111",
+        "type": "note",
+        "editedAt": 200,
+        "words": "Milk, eggs"
+      },
+      "ends": [
+        {
+          "uid": "11111111-1111-4111-8111-111111111111",
+          "type": "note",
+          "editedAt": 200,
+          "words": "Milk, eggs"
+        },
+        {
+          "uid": "22222222-2222-4222-8222-222222222222",
+          "type": "note",
+          "editedAt": 300,
+          "deleted": true
+        }
+      ],
+      "kept": []
+    }
+  ]
+}
