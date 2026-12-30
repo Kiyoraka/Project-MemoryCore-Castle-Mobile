@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../data/key_vault.dart';
+import 'talking.dart';
 
 /// Who thinks for the companion, on the member's own key.
 enum BrainMaker {
@@ -57,12 +58,37 @@ abstract class Brain {
   BrainMaker get maker;
   Uri get modelsAddress;
   Map<String, String> headers(String key);
+  Map<String, String> talkHeaders(String key, BrainModel model) => headers(key);
 
   /// The models this key may use, the one to begin with first. It also proves the key.
   List<BrainModel> readModels(Map<String, dynamic> list);
 
   /// What an answer other than 200 means.
   BrainProblem problem(int status, Map<String, dynamic> error);
+
+  Uri get talkAddress;
+  Map<String, Object?> talkBody(BrainModel model, String letter, List<Turn> turns);
+
+  /// Reads one event of the service's stream. It throws a [BrainProblem] when the event is one.
+  BrainNews? readEvent(Map<String, dynamic> event);
+
+  /// More than one answer in a talk needs, so a thinking model is not cut off.
+  static const mostTokens = 16000;
+
+  /// Says [turns] to the brain, which first reads [letter]: who it is, and what the phone remembers.
+  Stream<BrainNews> talk({
+    required String key,
+    required BrainModel model,
+    required String letter,
+    required List<Turn> turns,
+  }) => streamAnswer(
+    client: _connect(),
+    address: talkAddress,
+    headers: talkHeaders(key, model),
+    body: talkBody(model, letter, turns),
+    read: readEvent,
+    problem: problem,
+  );
 
   Future<List<BrainModel>> models(String key) async {
     final client = _connect();
@@ -121,6 +147,58 @@ class AnthropicBrain extends Brain {
   Map<String, String> headers(String key) => {'x-api-key': key, 'anthropic-version': _version};
 
   @override
+  Map<String, String> talkHeaders(String key, BrainModel model) => {
+    ...headers(key),
+    if (_mayDecline.hasMatch(model.id)) 'anthropic-beta': 'server-side-fallback-2026-07-01',
+  };
+
+  /// Models whose safety check can decline a harmless question; Anthropic then lets another of its models answer in the
+  /// same request.
+  static final _mayDecline = RegExp(r'^claude-(fable-5-[12]|opus-5(-[56])?|sonnet-5-[56])$');
+
+  @override
+  Uri get talkAddress => Uri.https('api.anthropic.com', '/v1/messages');
+
+  @override
+  Map<String, Object?> talkBody(BrainModel model, String letter, List<Turn> turns) => {
+    'model': model.id,
+    'max_tokens': Brain.mostTokens,
+    'stream': true,
+    'system': letter,
+    'messages': [
+      for (final t in turns) {'role': t.fromMember ? 'user' : 'assistant', 'content': t.words},
+    ],
+    // What was already read in the last minutes is not paid for in full again.
+    'cache_control': {'type': 'ephemeral'},
+    if (model.effort) 'output_config': {'effort': 'low'},
+    if (_mayDecline.hasMatch(model.id)) 'fallbacks': 'default',
+  };
+
+  @override
+  BrainNews? readEvent(Map<String, dynamic> event) {
+    switch (event) {
+      case {'type': 'content_block_delta', 'delta': {'type': 'text_delta', 'text': final String words}}:
+        return BrainWords(words);
+      case {'type': 'message_delta', 'delta': {'stop_reason': final String reason}}:
+        return BrainEnd(switch (reason) {
+          'end_turn' || 'stop_sequence' => BrainEnding.whole,
+          'refusal' => BrainEnding.declined,
+          _ => BrainEnding.cutShort,
+        });
+      case {'type': 'error', 'error': final Map<String, dynamic> error}:
+        throw problem(switch (error['type']) {
+          'authentication_error' => 401,
+          'billing_error' => 402,
+          'permission_error' => 403,
+          'rate_limit_error' => 429,
+          _ => 500,
+        }, error);
+      default:
+        return null;
+    }
+  }
+
+  @override
   List<BrainModel> readModels(Map<String, dynamic> list) {
     final models = [
       for (final m in (list['data'] as List).cast<Map<String, dynamic>>())
@@ -169,6 +247,46 @@ class OpenAiBrain extends Brain {
 
   @override
   Map<String, String> headers(String key) => {'authorization': 'Bearer $key'};
+
+  @override
+  Uri get talkAddress => Uri.https('api.openai.com', '/v1/responses');
+
+  @override
+  Map<String, Object?> talkBody(BrainModel model, String letter, List<Turn> turns) => {
+    'model': model.id,
+    'instructions': letter,
+    'input': [
+      for (final t in turns) {'role': t.fromMember ? 'user' : 'assistant', 'content': t.words},
+    ],
+    'max_output_tokens': Brain.mostTokens,
+    'stream': true,
+    // The talk is kept on the phone, so OpenAI is asked not to keep it for later requests.
+    'store': false,
+  };
+
+  @override
+  BrainNews? readEvent(Map<String, dynamic> event) {
+    switch (event) {
+      case {'type': 'response.output_text.delta', 'delta': final String words}:
+        return BrainWords(words);
+      case {'type': 'response.refusal.delta'}:
+        return const BrainEnd(BrainEnding.declined);
+      case {'type': 'response.completed'}:
+        return const BrainEnd(BrainEnding.whole);
+      case {'type': 'response.incomplete', 'response': final Map<String, dynamic> response}:
+        return BrainEnd(switch (response['incomplete_details']) {
+          {'reason': 'content_filter'} => BrainEnding.declined,
+          _ => BrainEnding.cutShort,
+        });
+      case {'type': 'response.failed', 'response': {'error': final Map<String, dynamic> error}}:
+        throw problem('${error['code']}'.contains('rate_limit') ? 429 : 500, error);
+      case {'type': 'error'}:
+        final error = event['error'] is Map<String, dynamic> ? event['error'] as Map<String, dynamic> : event;
+        throw problem('${error['code']}'.contains(RegExp('quota|balance|limit')) ? 429 : 500, error);
+      default:
+        return null;
+    }
+  }
 
   @override
   List<BrainModel> readModels(Map<String, dynamic> list) {

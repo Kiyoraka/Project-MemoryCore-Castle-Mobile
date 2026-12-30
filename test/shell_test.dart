@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Welcome home.'), findsOneWidget);
     for (final (tab, words) in [
       (CastleTab.today, 'Reminders'),
-      (CastleTab.chat, 'Your talks will be kept here, on this phone.'),
+      (CastleTab.chat, 'Your talks are kept here, on this phone.'),
       (CastleTab.map, 'Add your Google key'),
       (CastleTab.settings, 'User manual'),
     ]) {
@@ -104,7 +104,7 @@ void main() {
     final bar = tester.getRect(find.byType(CastleTabBar));
     await tester.tapAt(Offset(bar.center.dx, bar.top + 8));
     await tester.pumpAndSettle();
-    expect(find.text('Your talks will be kept here, on this phone.').hitTestable(), findsOneWidget);
+    expect(find.text('Your talks are kept here, on this phone.').hitTestable(), findsOneWidget);
   });
 
   for (final (size, text) in [

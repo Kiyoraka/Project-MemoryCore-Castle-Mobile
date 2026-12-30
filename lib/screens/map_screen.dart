@@ -24,10 +24,13 @@ Future<void> openMapKeySheet(BuildContext context) => openKeySheet(context, KeyN
 
 /// The map, drawn with the member's own Google key. Without one, a card says so.
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.open, required this.makeMap});
+  const MapScreen({super.key, required this.open, required this.typing, required this.makeMap});
 
   /// Whether this tab is the one shown. Google counts every map that is opened, so none is until then.
   final bool open;
+
+  /// The keyboard is up, and the bar with it gone.
+  final bool typing;
   final CastleMap Function() makeMap;
 
   @override
@@ -47,7 +50,7 @@ class _MapScreenState extends State<MapScreen> {
         if (!keys.has(KeyName.google)) return const _NoKey();
         if (!_seen) return const SizedBox.shrink();
         // A changed key is a new map.
-        return _LiveMap(key: ValueKey(keys.version(KeyName.google)), makeMap: widget.makeMap);
+        return _LiveMap(key: ValueKey(keys.version(KeyName.google)), typing: widget.typing, makeMap: widget.makeMap);
       },
     );
   }
@@ -85,8 +88,9 @@ class _NoKey extends StatelessWidget {
 }
 
 class _LiveMap extends StatefulWidget {
-  const _LiveMap({super.key, required this.makeMap});
+  const _LiveMap({super.key, required this.typing, required this.makeMap});
 
+  final bool typing;
   final CastleMap Function() makeMap;
 
   @override
@@ -280,7 +284,7 @@ class _LiveMapState extends State<_LiveMap> {
   @override
   Widget build(BuildContext context) {
     final theme = CastleTheme.of(context);
-    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final typing = widget.typing;
     return Column(
       children: [
         Padding(

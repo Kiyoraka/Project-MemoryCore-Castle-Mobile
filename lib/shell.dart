@@ -94,8 +94,8 @@ class _CastleShellState extends State<CastleShell> with RestorationMixin {
                             child: switch (tab) {
                               CastleTab.home => HomeScreen(onOpen: _open),
                               CastleTab.today => const TodayScreen(),
-                              CastleTab.chat => const ChatScreen(),
-                              CastleTab.map => MapScreen(open: tab == _tab, makeMap: widget.makeMap),
+                              CastleTab.chat => ChatScreen(typing: typing),
+                              CastleTab.map => MapScreen(open: tab == _tab, typing: typing, makeMap: widget.makeMap),
                               CastleTab.settings => const SettingsScreen(),
                             },
                           ),

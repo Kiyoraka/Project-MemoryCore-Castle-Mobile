@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'bells.dart';
 import 'brain/brain.dart';
 import 'brain/chosen_brain.dart';
+import 'brain/talk.dart';
 import 'data/castle_memory.dart';
 import 'data/memory_scope.dart';
 import 'map/castle_map.dart';
@@ -47,6 +48,8 @@ class _CastleAppState extends State<CastleApp> {
   final _navigator = GlobalKey<NavigatorState>();
   late final _keeper = BellKeeper(widget.memory, bells: widget.bells, onOpened: _openToday)..start();
 
+  late final _talk = Talk(widget.memory, widget.brainOf);
+
   /// A tapped reminder leads to Today, whatever was open.
   void _openToday() {
     _navigator.currentState?.popUntil((route) => route.isFirst);
@@ -56,6 +59,7 @@ class _CastleAppState extends State<CastleApp> {
   @override
   void dispose() {
     _keeper.dispose();
+    _talk.dispose();
     _tab.dispose();
     super.dispose();
   }
@@ -67,19 +71,22 @@ class _CastleAppState extends State<CastleApp> {
       memory: widget.memory,
       child: BrainScope(
         brainOf: widget.brainOf,
-        child: BellScope(
-          keeper: _keeper,
-          child: MaterialApp(
-            title: 'MemoryCore Castle',
-            debugShowCheckedModeBanner: false,
-            restorationScopeId: 'castle',
-            navigatorKey: _navigator,
-            theme: widget.theme.toMaterial(),
-            home: ListenableBuilder(
-              listenable: widget.memory.companion,
-              builder: (context, _) => widget.memory.companion.value == null
-                  ? const FirstOpening()
-                  : CastleShell(tab: _tab, makeMap: widget.makeMap),
+        child: TalkScope(
+          talk: _talk,
+          child: BellScope(
+            keeper: _keeper,
+            child: MaterialApp(
+              title: 'MemoryCore Castle',
+              debugShowCheckedModeBanner: false,
+              restorationScopeId: 'castle',
+              navigatorKey: _navigator,
+              theme: widget.theme.toMaterial(),
+              home: ListenableBuilder(
+                listenable: widget.memory.companion,
+                builder: (context, _) => widget.memory.companion.value == null
+                    ? const FirstOpening()
+                    : CastleShell(tab: _tab, makeMap: widget.makeMap),
+              ),
             ),
           ),
         ),
