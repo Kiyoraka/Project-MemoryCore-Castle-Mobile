@@ -12,6 +12,7 @@ import '../widgets/castle_page.dart';
 import '../widgets/glass_chip.dart';
 import '../widgets/round_button.dart';
 import '../zikir/tremble.dart';
+import 'calendar_screen.dart';
 import 'lataif_settings_screen.dart';
 import 'lataif_warning.dart';
 
@@ -84,6 +85,7 @@ class _LataifScreenState extends State<_LataifScreen> with WidgetsBindingObserve
   Widget build(BuildContext context) => CastlePage(
     title: 'Lataif',
     actions: [
+      const CalendarButton(),
       IconButton(
         tooltip: 'Settings',
         icon: Icon(Icons.tune_rounded, color: CastleTheme.of(context).textSoft),

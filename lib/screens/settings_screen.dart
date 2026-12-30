@@ -10,6 +10,7 @@ import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
 import 'backup_screen.dart';
 import 'brain_screen.dart';
+import 'calendar_screen.dart';
 import 'companion_form.dart';
 import 'lataif_screen.dart';
 import 'manual_screen.dart';
@@ -68,6 +69,11 @@ class SettingsScreen extends StatelessWidget {
         GlassGroup(
           title: 'Worship',
           rows: [
+            GlassRow(
+              icon: Icons.calendar_month_outlined,
+              label: 'Calendar',
+              onTap: () => _go(context, const CalendarScreen()),
+            ),
             GlassRow(
               icon: Icons.touch_app_outlined,
               label: 'Zikir',

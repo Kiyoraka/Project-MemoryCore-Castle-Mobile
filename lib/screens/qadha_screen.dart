@@ -13,6 +13,7 @@ import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
 import '../zikir/zikir_looks.dart' show FilledBar;
+import 'calendar_screen.dart';
 import 'qadha_add_screen.dart';
 import 'qadha_entered_screen.dart';
 
@@ -70,6 +71,7 @@ class _QadhaScreenState extends State<QadhaScreen> {
     final choices = QadhaChoices(kept);
     return CastlePage(
       title: 'Qadha',
+      actions: const [CalendarButton()],
       body: QadhaSumsBuilder(
         builder: (context, sums) {
           if (sums == null) return const SizedBox.shrink();

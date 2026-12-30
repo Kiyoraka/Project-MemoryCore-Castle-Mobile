@@ -76,6 +76,7 @@ void main() {
       'What I entered',
       'Enter',
       'Leave Lataif',
+      'Calendar',
     ]) {
       final named = Manual.pages.any((id) => File('${Manual.folder}/$id.md').readAsStringSync().contains(label));
       expect(named && app.contains("'$label'"), isTrue, reason: label);

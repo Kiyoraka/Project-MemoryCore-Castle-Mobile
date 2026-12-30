@@ -75,6 +75,7 @@ abstract final class Manual {
     '12-zikir',
     '13-qadha',
     '14-lataif',
+    '16-calendar',
   ];
 
   static const folder = 'assets/manual';

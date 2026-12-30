@@ -92,6 +92,12 @@ class CastleTheme {
     return scope!.theme;
   }
 
+  /// Words that can be read on [colour]: the look's own, or the dark of its night.
+  Color readableOn(Color colour) =>
+      (ThemeData.estimateBrightnessForColor(colour) == Brightness.dark) == (brightness == Brightness.dark)
+      ? text
+      : backdropBottom;
+
   LinearGradient get accentGradient => LinearGradient(colors: [accentStart, accentEnd]);
 
   TextStyle _style(double size, FontWeight weight, Color color, double height) => TextStyle(

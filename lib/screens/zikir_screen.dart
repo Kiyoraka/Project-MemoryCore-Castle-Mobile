@@ -10,7 +10,7 @@ import '../widgets/glass.dart';
 import '../zikir/tremble.dart';
 import '../zikir/zikir_counter.dart';
 import '../zikir/zikir_looks.dart';
-import 'zikir_overall_screen.dart';
+import 'calendar_screen.dart';
 import 'zikir_sheet.dart';
 
 Future<void> openZikir(BuildContext context) =>
@@ -74,13 +74,7 @@ class _ZikirScreenState extends State<ZikirScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => CastlePage(
     title: 'Zikir',
-    actions: [
-      IconButton(
-        tooltip: 'Overall',
-        icon: Icon(Icons.history_rounded, color: CastleTheme.of(context).textSoft),
-        onPressed: () => openZikirOverall(context),
-      ),
-    ],
+    actions: const [CalendarButton()],
     body: ListenableBuilder(
       listenable: _counter,
       builder: (context, _) {
