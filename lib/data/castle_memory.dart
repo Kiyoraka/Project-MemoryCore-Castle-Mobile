@@ -51,6 +51,22 @@ class CastleMemory {
         wiped: const {'count': 0, 'rounds': 0, 'place': 0},
         order: 'day, id',
       ),
+      prayersMissed = Shelf(
+        db,
+        now,
+        'prayers_missed',
+        MissedPrayers.fromRow,
+        wiped: const {'count': 0},
+        order: 'made_at DESC, id DESC',
+      ),
+      prayersReplaced = Shelf(
+        db,
+        now,
+        'prayers_replaced',
+        ReplacedPrayer.fromRow,
+        wiped: const {'minute': 0},
+        order: 'day, minute, id',
+      ),
       companion = CompanionCard(db, now),
       preferences = Preferences(db, now),
       keys = KeyVault(db, now, phone: lock);
@@ -67,6 +83,8 @@ class CastleMemory {
   final Shelf<Place> places;
   final Shelf<Zikir> zikir;
   final Shelf<ZikirDay> zikirDays;
+  final Shelf<MissedPrayers> prayersMissed;
+  final Shelf<ReplacedPrayer> prayersReplaced;
   final CompanionCard companion;
   final Preferences preferences;
   final KeyVault keys;

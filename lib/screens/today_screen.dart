@@ -10,6 +10,7 @@ import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
 import '../zikir/zikir_counter.dart';
 import 'note_editor.dart';
+import 'qadha_screen.dart';
 import 'reminder_sheet.dart';
 import 'search_screen.dart';
 import 'today_parts.dart';
@@ -83,6 +84,7 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
               const _BellLine(),
               if (day == today) const _ZikirCard(),
+              if (day == today) const QadhaTodayCard(),
               if (day == today) _ComingUp(today: today, now: now),
             ],
           ),

@@ -12,6 +12,7 @@ import 'brain_screen.dart';
 import 'companion_form.dart';
 import 'manual_screen.dart';
 import 'map_screen.dart';
+import 'qadha_screen.dart';
 import 'report_sheet.dart';
 import 'voice_screen.dart';
 import 'zikir_settings_screen.dart';
@@ -63,6 +64,7 @@ class SettingsScreen extends StatelessWidget {
               label: 'Zikir',
               onTap: () => _go(context, const ZikirSettingsScreen()),
             ),
+            GlassRow(icon: Icons.mosque_outlined, label: 'Qadha', onTap: () => openQadha(context)),
             GlassRow(icon: Icons.save_alt_rounded, label: 'Backup', onTap: () => _go(context, const BackupScreen())),
             const _LockRow(),
           ],

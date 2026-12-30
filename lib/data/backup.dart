@@ -36,7 +36,17 @@ class Backup {
   final CastleMemory memory;
 
   /// Every kind of kept thing, by its own unique name.
-  static const keptTables = ['chat_lines', 'diary_pages', 'reminders', 'notes', 'places', 'zikir', 'zikir_days'];
+  static const keptTables = [
+    'chat_lines',
+    'diary_pages',
+    'reminders',
+    'notes',
+    'places',
+    'zikir',
+    'zikir_days',
+    'prayers_missed',
+    'prayers_replaced',
+  ];
   static const _tables = ['companion', 'preferences', ...keptTables];
 
   /// Tables that must never leave the phone.
@@ -139,6 +149,8 @@ class Backup {
       memory.places,
       memory.zikir,
       memory.zikirDays,
+      memory.prayersMissed,
+      memory.prayersReplaced,
     ]) {
       shelf.changed();
     }

@@ -78,7 +78,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 Text('Save to a file', style: theme.title),
                 const SizedBox(height: 4),
                 Text(
-                  'Your companion, chats, diary, reminders, notes, places, zikir and choices, in one file you keep. '
+                  'Your companion, chats, diary, reminders, notes, places, zikir, qadha and choices, in one file you keep. '
                   'Your keys are never in it. Anyone who has the file can read it, so keep it somewhere safe.',
                   style: theme.bodySoft,
                 ),
@@ -155,6 +155,7 @@ class _Holds extends StatelessWidget {
               ('notes', 'Notes', Icons.sticky_note_2_outlined),
               ('places', 'Places', Icons.place_outlined),
               ('zikir_days', 'Days of zikir', Icons.touch_app_outlined),
+              ('prayers_replaced', 'Replaced prayers', Icons.mosque_outlined),
             ])
               GlassRow(icon: icon, label: label, state: '${file.count(table)}'),
           ],

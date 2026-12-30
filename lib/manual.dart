@@ -73,6 +73,7 @@ abstract final class Manual {
     voiceKey,
     '11-privacy',
     '12-zikir',
+    '13-qadha',
   ];
 
   static const folder = 'assets/manual';

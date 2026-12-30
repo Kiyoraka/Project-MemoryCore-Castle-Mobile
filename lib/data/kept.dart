@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../qadha/prayer.dart';
+
 typedef Cells = Map<String, Object?>;
 
 final _random = Random.secure();
@@ -231,6 +233,53 @@ class ZikirDay extends Kept {
 
   @override
   Cells toRow() => {'zikir': zikir, 'day': day, 'count': count, 'rounds': rounds, 'place': place, 'here': here ? 1 : 0};
+}
+
+/// How many of one prayer were missed from one day to another. Both days are the same for a single day.
+class MissedPrayers extends Kept {
+  MissedPrayers({
+    super.uid,
+    super.id,
+    required this.prayer,
+    required this.count,
+    required this.fromDay,
+    required this.toDay,
+  });
+
+  MissedPrayers.fromRow(super.row)
+    : prayer = Prayer.values.byName(row['prayer']! as String),
+      count = row['count']! as int,
+      fromDay = row['from_day']! as String,
+      toDay = row['to_day']! as String,
+      super.fromRow();
+
+  final Prayer prayer;
+  final int count;
+  final String fromDay;
+  final String toDay;
+
+  @override
+  Cells toRow() => {'prayer': prayer.name, 'count': count, 'from_day': fromDay, 'to_day': toDay};
+}
+
+/// One prayer that was replaced, and when.
+class ReplacedPrayer extends Kept {
+  ReplacedPrayer({super.uid, super.id, required this.prayer, required this.day, required this.minute});
+
+  ReplacedPrayer.fromRow(super.row)
+    : prayer = Prayer.values.byName(row['prayer']! as String),
+      day = row['day']! as String,
+      minute = row['minute']! as int,
+      super.fromRow();
+
+  final Prayer prayer;
+  final String day;
+
+  /// Minutes after midnight.
+  final int minute;
+
+  @override
+  Cells toRow() => {'prayer': prayer.name, 'day': day, 'minute': minute};
 }
 
 /// Who the companion is, and whom it speaks with. There is one.

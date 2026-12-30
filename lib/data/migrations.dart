@@ -163,4 +163,33 @@ CREATE TABLE zikir_days (
 )''',
     'CREATE INDEX zikir_days_day ON zikir_days (day)',
   ],
+  [
+    // Obligatory prayers the member missed, from one day to another; both are the same for a single day. Only a
+    // deleted row holds none.
+    '''
+CREATE TABLE prayers_missed (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  prayer TEXT NOT NULL CHECK (prayer IN ('subuh', 'zohor', 'asar', 'maghrib', 'isyak')),
+  count INTEGER NOT NULL CHECK (count > 0 OR (count = 0 AND deleted_at IS NOT NULL)),
+  from_day TEXT NOT NULL,
+  to_day TEXT NOT NULL CHECK (to_day >= from_day),
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    // One row for each prayer that was replaced, and when.
+    '''
+CREATE TABLE prayers_replaced (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  prayer TEXT NOT NULL CHECK (prayer IN ('subuh', 'zohor', 'asar', 'maghrib', 'isyak')),
+  day TEXT NOT NULL,
+  minute INTEGER NOT NULL CHECK (minute BETWEEN 0 AND 1439),
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    'CREATE INDEX prayers_replaced_day ON prayers_replaced (day)',
+  ],
 ];
