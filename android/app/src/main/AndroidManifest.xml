@@ -12,6 +12,7 @@
     <application
         android:label="MemoryCore Castle"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/nothing_leaves"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

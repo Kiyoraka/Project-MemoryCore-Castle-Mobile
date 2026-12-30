@@ -142,8 +142,9 @@ class _BrainScreenState extends State<BrainScreen> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
             Text(
-              'Your companion thinks with your own key. What you say in Chat goes from this phone to the one you '
-              'choose, and nowhere else.',
+              'Your companion thinks with your own key. With each message, the newest part of your talk, its name and '
+              'yours, its character, your three newest diary pages and your open reminders go from this phone to the '
+              'one you choose. Saving the diary sends that day\'s talk there too, and the page it wrote before.',
               style: theme.bodySoft,
             ),
             const SizedBox(height: 16),

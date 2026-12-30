@@ -99,7 +99,7 @@ class _FirstOpeningState extends State<FirstOpening> with RestorationMixin {
           ),
           const SizedBox(height: 8),
           Text(
-            'Everything stays on this phone. There is no account.',
+            'Everything is kept on this phone. There is no account.',
             style: theme.bodySoft,
             textAlign: TextAlign.center,
           ),

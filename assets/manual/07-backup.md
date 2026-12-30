@@ -1,6 +1,6 @@
 # Backup
 
-Everything is only on this phone. If the phone is lost, a backup is the only way back.
+Everything is kept only on this phone. If the phone is lost, a backup is the only way back.
 
 ![The backup page](backup.webp)
 
@@ -16,4 +16,4 @@ Everything is only on this phone. If the phone is lost, a backup is the only way
 
 It adds what is missing and never replaces something newer.
 
-> Your keys are never in the file, so add them again on a new phone. Anyone who has the file can read your diary: keep it somewhere safe.
+> Your keys are never in the file, so add them again on a new phone. Anyone who has the file can read your diary and what you counted: keep it somewhere safe.

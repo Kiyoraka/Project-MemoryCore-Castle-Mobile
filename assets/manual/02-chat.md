@@ -11,6 +11,6 @@ Tap the crystal in the middle to talk.
 
 If the connection is lost in the middle, nothing you wrote is lost. Tap **Try again**.
 
-**What your companion knows.** With each message go its name and character, your three newest diary pages, your open reminders, and the newest part of the talk. Your notes, your places and your keys are never sent.
+**What your companion knows.** With each message go its name and character, the name it calls you by, your three newest diary pages, your open reminders, and the newest part of the talk. Your notes, your places and your keys are never sent.
 
 > Your companion is an AI. It can be wrong. For health, law or money, ask a person who knows.

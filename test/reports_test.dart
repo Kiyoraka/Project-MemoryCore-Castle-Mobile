@@ -80,13 +80,15 @@ void main() {
     expect(find.text('This is all that is sent:'), findsNothing);
     await tester.tap(find.text('False or misleading'));
     await settle(tester);
-    expect(find.text('False or misleading\n\nA bad answer\n\nApp version $appVersion'), findsOneWidget);
+    final start = 'False or misleading\n\nA bad answer\n\nApp version $appVersion\n\nReport number ';
+    final shown = tester.widget<Text>(find.textContaining(start)).data!;
     expect(door.asked, isEmpty);
     await tester.tap(find.text('Send'));
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 200 && find.text('Sent. Thank you.').evaluate().isEmpty; i++) {
       await settle(tester);
     }
     expect(find.text('Sent. Thank you.'), findsOneWidget);
     expect(door.asked, hasLength(1));
+    expect(shown, '$start${jsonDecode(door.bodies.single)['id']}', reason: 'the number shown is the number sent');
   });
 }

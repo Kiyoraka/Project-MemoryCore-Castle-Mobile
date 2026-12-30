@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/kept.dart';
 import '../reports.dart';
 import '../theme/castle_theme.dart';
 import '../version.dart';
@@ -40,6 +41,9 @@ class _ReportFormState extends State<_ReportForm> {
   final _own = TextEditingController();
   String? _reason;
 
+  /// One number for the whole form, so the one shown is the one sent.
+  final _uid = newUid();
+
   @override
   void dispose() {
     _own.dispose();
@@ -47,8 +51,8 @@ class _ReportFormState extends State<_ReportForm> {
   }
 
   Report? get _report => switch (widget.answer) {
-    null => _own.text.trim().isEmpty ? null : Report(answer: false, words: _own.text.trim()),
-    final answer => _reason == null ? null : Report(answer: true, reason: _reason!, words: answer),
+    null => _own.text.trim().isEmpty ? null : Report(uid: _uid, answer: false, words: _own.text.trim()),
+    final answer => _reason == null ? null : Report(uid: _uid, answer: true, reason: _reason!, words: answer),
   };
 
   @override
@@ -61,7 +65,8 @@ class _ReportFormState extends State<_ReportForm> {
         Text(widget.answer == null ? 'Report a problem' : 'Report this answer', style: theme.title),
         const SizedBox(height: 4),
         Text(
-          'It goes to the one who makes this app. Your name, your diary and your keys do not go with it.',
+          'It goes to the one who makes this app. Read it first: only the words you see below are sent, so look for a '
+          'name or anything private in them.',
           style: theme.bodySoft,
         ),
         const SizedBox(height: 16),
@@ -95,7 +100,12 @@ class _ReportFormState extends State<_ReportForm> {
               constraints: const BoxConstraints(maxHeight: 180),
               child: SingleChildScrollView(
                 child: Text(
-                  [if (report.reason.isNotEmpty) report.reason, report.words, 'App version $appVersion'].join('\n\n'),
+                  [
+                    if (report.reason.isNotEmpty) report.reason,
+                    report.words,
+                    'App version $appVersion',
+                    'Report number ${report.uid}',
+                  ].join('\n\n'),
                   style: theme.body,
                 ),
               ),
