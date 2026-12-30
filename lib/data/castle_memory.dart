@@ -1,0 +1,210 @@
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+import 'kept.dart';
+import 'migrations.dart';
+
+/// The phone's own memory: one SQLite file, no server.
+class CastleMemory {
+  CastleMemory._(this.db, this.now)
+    : chat = Shelf(db, now, 'chat_lines', ChatLine.fromRow, wiped: const {'words': ''}, order: 'made_at, id'),
+      diary = Shelf(
+        db,
+        now,
+        'diary_pages',
+        DiaryPage.fromRow,
+        wiped: const {'title': '', 'words': ''},
+        order: 'day DESC, made_at DESC, id DESC',
+      ),
+      reminders = Shelf(
+        db,
+        now,
+        'reminders',
+        Reminder.fromRow,
+        wiped: const {'words': '', 'due_minute': null, 'due_day': null},
+        order: 'due_day IS NULL, due_day, due_minute IS NULL, due_minute, id',
+      ),
+      notes = Shelf(db, now, 'notes', Note.fromRow, wiped: const {'words': ''}, order: 'edited_at DESC, id DESC'),
+      places = Shelf(
+        db,
+        now,
+        'places',
+        Place.fromRow,
+        wiped: const {'name': '', 'address': '', 'latitude': 0.0, 'longitude': 0.0},
+        order: 'name COLLATE NOCASE, id',
+      ),
+      companion = CompanionCard(db, now),
+      preferences = Preferences(db, now);
+
+  static const fileName = 'castle.sqlite';
+
+  final Database db;
+  final DateTime Function() now;
+
+  final Shelf<ChatLine> chat;
+  final Shelf<DiaryPage> diary;
+  final Shelf<Reminder> reminders;
+  final Shelf<Note> notes;
+  final Shelf<Place> places;
+  final CompanionCard companion;
+  final Preferences preferences;
+
+  static Future<CastleMemory> open({DatabaseFactory? factory, String? path, DateTime Function()? now}) async {
+    final from = factory ?? databaseFactory;
+    final db = await from.openDatabase(
+      path ?? p.join(await from.getDatabasesPath(), fileName),
+      options: OpenDatabaseOptions(
+        version: migrations.length,
+        onCreate: (db, version) => _migrate(db, 0, version),
+        onUpgrade: _migrate,
+        // An older app must not write into a newer memory.
+        onDowngrade: (_, from, to) => throw StateError('This memory is from a newer version of the app ($from > $to).'),
+      ),
+    );
+    final memory = CastleMemory._(db, now ?? DateTime.now);
+    await memory.companion.load();
+    await memory.preferences.load();
+    return memory;
+  }
+
+  /// Runs inside sqflite's own transaction: every step of an upgrade is kept, or none.
+  static Future<void> _migrate(Database db, int from, int to) async {
+    for (var version = from; version < to; version++) {
+      for (final step in migrations[version]) {
+        await db.execute(step);
+      }
+    }
+  }
+
+  Future<void> close() => db.close();
+}
+
+/// One kind of kept thing. It tells its listeners after every change.
+class Shelf<T extends Kept> extends ChangeNotifier {
+  Shelf(this._db, this._now, this.table, this._read, {required this._wiped, required this._order});
+
+  final Database _db;
+  final DateTime Function() _now;
+  final String table;
+  final T Function(Row) _read;
+  final Row _wiped;
+  final String _order;
+
+  Future<List<T>> all({String? where, List<Object?>? args, int? limit, String? order}) async {
+    final rows = await _db.query(
+      table,
+      where: where == null ? 'deleted_at IS NULL' : 'deleted_at IS NULL AND ($where)',
+      whereArgs: args,
+      orderBy: order ?? _order,
+      limit: limit,
+    );
+    return [for (final row in rows) _read(row)];
+  }
+
+  /// Those with [words] in one of [columns], as typed: `%` and `_` are only letters here.
+  Future<List<T>> search(String words, List<String> columns) {
+    final like = '%${words.trim().replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}')}%';
+    return all(where: columns.map((c) => "$c LIKE ? ESCAPE '\\'").join(' OR '), args: [for (final _ in columns) like]);
+  }
+
+  /// Keeps a new thing, or the new words of one already here. Keeping a deleted one brings it back.
+  Future<T> put(T item) async {
+    final kept = await _db.transaction((txn) async {
+      final old = await txn.query(table, where: 'uid = ?', whereArgs: [item.uid]);
+      final row = {...item.toRow(), 'edited_at': _nextEdit(old), 'deleted_at': null};
+      if (old.isEmpty) {
+        await txn.insert(table, {'uid': item.uid, 'made_at': _now().millisecondsSinceEpoch, ...row});
+      } else {
+        await txn.update(table, row, where: 'uid = ?', whereArgs: [item.uid]);
+      }
+      return (await txn.query(table, where: 'uid = ?', whereArgs: [item.uid])).single;
+    });
+    notifyListeners();
+    return _read(kept);
+  }
+
+  /// The words go; the name and the moment stay.
+  Future<void> remove(String uid) async {
+    await _db.transaction((txn) async {
+      final old = await txn.query(table, where: 'uid = ? AND deleted_at IS NULL', whereArgs: [uid]);
+      if (old.isEmpty) return;
+      final at = _nextEdit(old);
+      await txn.update(table, {..._wiped, 'edited_at': at, 'deleted_at': at}, where: 'uid = ?', whereArgs: [uid]);
+    });
+    notifyListeners();
+  }
+
+  /// Says that rows changed by another road, such as a backup brought back.
+  void changed() => notifyListeners();
+
+  /// Always later than the last edit, even when the phone's clock was turned back.
+  int _nextEdit(List<Row> old) {
+    final now = _now().millisecondsSinceEpoch;
+    if (old.isEmpty) return now;
+    final last = old.single['edited_at']! as int;
+    return now > last ? now : last + 1;
+  }
+}
+
+/// The companion's name and character, held in hand because every screen says them.
+class CompanionCard extends ChangeNotifier {
+  CompanionCard(this._db, this._now);
+
+  final Database _db;
+  final DateTime Function() _now;
+
+  Companion? _value;
+
+  /// None until the first opening is done.
+  Companion? get value => _value;
+
+  Future<void> load() async {
+    final rows = await _db.query('companion');
+    _value = rows.isEmpty ? null : Companion.fromRow(rows.single);
+    notifyListeners();
+  }
+
+  Future<void> save(Companion card) async {
+    final at = _now().millisecondsSinceEpoch;
+    final row = {'name': card.name, 'member_name': card.memberName, 'character': card.character, 'edited_at': at};
+    final changed = await _db.update('companion', row);
+    if (changed == 0) await _db.insert('companion', {'id': 1, 'uid': newUid(), 'made_at': at, ...row});
+    await load();
+  }
+}
+
+/// Small choices: the voice, the model, the last place on the map. Never a key.
+class Preferences extends ChangeNotifier {
+  Preferences(this._db, this._now);
+
+  final Database _db;
+  final DateTime Function() _now;
+  final _values = <String, String>{};
+
+  String? operator [](String name) => _values[name];
+
+  Future<void> load() async {
+    _values
+      ..clear()
+      ..addEntries([
+        for (final row in await _db.query('preferences')) MapEntry(row['name']! as String, row['value']! as String),
+      ]);
+    notifyListeners();
+  }
+
+  Future<void> set(String name, String? value) async {
+    if (value == null) {
+      await _db.delete('preferences', where: 'name = ?', whereArgs: [name]);
+      _values.remove(name);
+    } else {
+      await _db.insert('preferences', {
+        'name': name,
+        'value': value,
+        'edited_at': _now().millisecondsSinceEpoch,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      _values[name] = value;
+    }
+    notifyListeners();
+  }
+}

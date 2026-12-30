@@ -1,0 +1,163 @@
+import 'dart:math';
+
+typedef Row = Map<String, Object?>;
+
+final _random = Random.secure();
+
+/// A name no other device will give to anything (UUID, version 4).
+String newUid() {
+  final bytes = [for (var i = 0; i < 16; i++) _random.nextInt(256)];
+  bytes[6] = bytes[6] & 0x0f | 0x40;
+  bytes[8] = bytes[8] & 0x3f | 0x80;
+  final hex = [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
+  return [
+    hex.substring(0, 8),
+    hex.substring(8, 12),
+    hex.substring(12, 16),
+    hex.substring(16, 20),
+    hex.substring(20),
+  ].join('-');
+}
+
+DateTime? _time(Object? ms) => ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms as int);
+
+/// One thing the phone keeps. [toRow] is what the member wrote; the shelf adds the names and times.
+abstract class Kept {
+  Kept({String? uid, this.id}) : uid = uid ?? newUid();
+
+  Kept.fromRow(Row row) : uid = row['uid']! as String, id = row['id'] as int?;
+
+  final String uid;
+
+  /// This phone's own number for it, given when it is first kept. It means nothing on another device.
+  final int? id;
+
+  Row toRow();
+}
+
+class ChatLine extends Kept {
+  ChatLine({super.uid, super.id, required this.fromMember, required this.words, this.cutShort = false, this.madeAt});
+
+  ChatLine.fromRow(super.row)
+    : fromMember = row['speaker'] == 'member',
+      words = row['words']! as String,
+      cutShort = row['cut_short'] == 1,
+      madeAt = _time(row['made_at']),
+      super.fromRow();
+
+  final bool fromMember;
+  final String words;
+
+  /// The answer was stopped, or the connection was lost, before its end.
+  final bool cutShort;
+  final DateTime? madeAt;
+
+  @override
+  Row toRow() => {'speaker': fromMember ? 'member' : 'companion', 'words': words, 'cut_short': cutShort ? 1 : 0};
+}
+
+class DiaryPage extends Kept {
+  DiaryPage({super.uid, super.id, required this.day, required this.title, required this.words});
+
+  DiaryPage.fromRow(super.row)
+    : day = row['day']! as String,
+      title = row['title']! as String,
+      words = row['words']! as String,
+      super.fromRow();
+
+  final String day;
+  final String title;
+  final String words;
+
+  @override
+  Row toRow() => {'day': day, 'title': title, 'words': words};
+}
+
+class Reminder extends Kept {
+  Reminder({super.uid, super.id, required this.words, this.dueDay, this.dueMinute, this.doneAt});
+
+  Reminder.fromRow(super.row)
+    : words = row['words']! as String,
+      dueDay = row['due_day'] as String?,
+      dueMinute = row['due_minute'] as int?,
+      doneAt = _time(row['done_at']),
+      super.fromRow();
+
+  final String words;
+  final String? dueDay;
+
+  /// Minutes after midnight; none means some time that day.
+  final int? dueMinute;
+  final DateTime? doneAt;
+
+  bool get done => doneAt != null;
+
+  /// When it rings, by the clock on the wall wherever the phone is.
+  DateTime? get ringsAt {
+    if (dueDay == null || dueMinute == null) return null;
+    final day = DateTime.parse(dueDay!);
+    return DateTime(day.year, day.month, day.day, dueMinute! ~/ 60, dueMinute! % 60);
+  }
+
+  Reminder ticked(DateTime? at) =>
+      Reminder(uid: uid, id: id, words: words, dueDay: dueDay, dueMinute: dueMinute, doneAt: at);
+
+  @override
+  Row toRow() => {
+    'words': words,
+    'due_day': dueDay,
+    'due_minute': dueMinute,
+    'done_at': doneAt?.millisecondsSinceEpoch,
+  };
+}
+
+class Note extends Kept {
+  Note({super.uid, super.id, required this.words});
+
+  Note.fromRow(super.row) : words = row['words']! as String, super.fromRow();
+
+  final String words;
+
+  @override
+  Row toRow() => {'words': words};
+}
+
+class Place extends Kept {
+  Place({
+    super.uid,
+    super.id,
+    required this.name,
+    required this.address,
+    required this.latitude,
+    required this.longitude,
+  });
+
+  Place.fromRow(super.row)
+    : name = row['name']! as String,
+      address = row['address']! as String,
+      latitude = (row['latitude']! as num).toDouble(),
+      longitude = (row['longitude']! as num).toDouble(),
+      super.fromRow();
+
+  final String name;
+  final String address;
+  final double latitude;
+  final double longitude;
+
+  @override
+  Row toRow() => {'name': name, 'address': address, 'latitude': latitude, 'longitude': longitude};
+}
+
+/// Who the companion is, and whom it speaks with. There is one.
+class Companion {
+  const Companion({required this.name, required this.memberName, required this.character});
+
+  Companion.fromRow(Row row)
+    : name = row['name']! as String,
+      memberName = row['member_name']! as String,
+      character = row['character']! as String;
+
+  final String name;
+  final String memberName;
+  final String character;
+}
