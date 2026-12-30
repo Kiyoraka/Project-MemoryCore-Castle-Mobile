@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_lock.dart';
 import '../data/key_vault.dart';
 import '../data/memory_scope.dart';
+import '../theme/castle_theme.dart';
+import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
 import 'backup_screen.dart';
@@ -55,6 +58,7 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => openMapKeySheet(context),
             ),
             GlassRow(icon: Icons.save_alt_rounded, label: 'Backup', onTap: () => _go(context, const BackupScreen())),
+            const _LockRow(),
           ],
         ),
         GlassGroup(
@@ -110,6 +114,31 @@ class _KeyRow extends StatelessWidget {
           onTap: onTap,
         );
       },
+    );
+  }
+}
+
+/// The lock over the whole app. The switch moves only after the phone's own question was answered.
+class _LockRow extends StatelessWidget {
+  const _LockRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CastleTheme.of(context);
+    final lock = AppLockScope.of(context);
+    return MergeSemantics(
+      child: SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+        horizontalTitleGap: 16,
+        secondary: Icon(Icons.fingerprint_rounded, color: theme.text),
+        title: Text('App lock', style: theme.body),
+        subtitle: Text('Your thumbprint or PIN opens it', style: theme.bodySoft),
+        value: lock.on,
+        onChanged: (wanted) async {
+          final problem = await lock.set(wanted);
+          if (problem != null && context.mounted) sayLine(context, problem);
+        },
+      ),
     );
   }
 }

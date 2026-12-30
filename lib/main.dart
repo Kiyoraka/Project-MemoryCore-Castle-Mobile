@@ -3,6 +3,7 @@ import 'dart:io' show HttpClient;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_lock.dart';
 import 'bells.dart';
 import 'brain/brain.dart';
 import 'brain/chosen_brain.dart';
@@ -38,6 +39,7 @@ class CastleApp extends StatefulWidget {
     this.brainOf = Brain.of,
     this.reportConnect,
     this.voiceOf = HerVoice.new,
+    this.guard = const PhoneGuard(),
   });
 
   final CastleMemory memory;
@@ -51,6 +53,7 @@ class CastleApp extends StatefulWidget {
   /// The way to the one who makes the app; a test brings its own.
   final HttpClient Function()? reportConnect;
   final HerVoice Function(CastleMemory memory) voiceOf;
+  final PhoneGuard guard;
 
   @override
   State<CastleApp> createState() => _CastleAppState();
@@ -62,6 +65,7 @@ class _CastleAppState extends State<CastleApp> {
   late final _keeper = BellKeeper(widget.memory, bells: widget.bells, onOpened: _openToday)..start();
 
   late final _reports = ReportCarrier(widget.memory, connect: widget.reportConnect)..start();
+  late final _lock = AppLock(widget.memory, guard: widget.guard)..start();
   late final _voice = widget.voiceOf(widget.memory);
   late final _talk = Talk(widget.memory, widget.brainOf, onAnswered: _speakAloud);
 
@@ -90,6 +94,7 @@ class _CastleAppState extends State<CastleApp> {
     _talk.dispose();
     _voice.dispose();
     _reports.dispose();
+    _lock.dispose();
     _tab.dispose();
     super.dispose();
   }
@@ -99,27 +104,31 @@ class _CastleAppState extends State<CastleApp> {
     theme: widget.theme,
     child: MemoryScope(
       memory: widget.memory,
-      child: BrainScope(
-        brainOf: widget.brainOf,
-        child: ReportScope(
-          carrier: _reports,
-          child: VoiceScope(
-            voice: _voice,
-            child: TalkScope(
-              talk: _talk,
-              child: BellScope(
-                keeper: _keeper,
-                child: MaterialApp(
-                  title: 'MemoryCore Castle',
-                  debugShowCheckedModeBanner: false,
-                  restorationScopeId: 'castle',
-                  navigatorKey: _navigator,
-                  theme: widget.theme.toMaterial(),
-                  home: ListenableBuilder(
-                    listenable: widget.memory.companion,
-                    builder: (context, _) => widget.memory.companion.value == null
-                        ? const FirstOpening()
-                        : CastleShell(tab: _tab, makeMap: widget.makeMap),
+      child: AppLockScope(
+        lock: _lock,
+        child: BrainScope(
+          brainOf: widget.brainOf,
+          child: ReportScope(
+            carrier: _reports,
+            child: VoiceScope(
+              voice: _voice,
+              child: TalkScope(
+                talk: _talk,
+                child: BellScope(
+                  keeper: _keeper,
+                  child: MaterialApp(
+                    title: 'MemoryCore Castle',
+                    debugShowCheckedModeBanner: false,
+                    restorationScopeId: 'castle',
+                    navigatorKey: _navigator,
+                    builder: (context, child) => LockedDoor(child: child!),
+                    theme: widget.theme.toMaterial(),
+                    home: ListenableBuilder(
+                      listenable: widget.memory.companion,
+                      builder: (context, _) => widget.memory.companion.value == null
+                          ? const FirstOpening()
+                          : CastleShell(tab: _tab, makeMap: widget.makeMap),
+                    ),
                   ),
                 ),
               ),

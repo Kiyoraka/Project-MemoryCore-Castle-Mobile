@@ -66,7 +66,7 @@ void main() {
       (CastleTab.today, 'Reminders'),
       (CastleTab.chat, 'Your talks are kept here, on this phone.'),
       (CastleTab.map, 'Add your Google key'),
-      (CastleTab.settings, 'User manual'),
+      (CastleTab.settings, 'Her brain'),
     ]) {
       await tester.tap(_tab(tab));
       await tester.pumpAndSettle();
@@ -96,7 +96,7 @@ void main() {
     await settle(tester);
     await tester.restartAndRestore();
     await settle(tester);
-    expect(find.text('User manual').hitTestable(), findsOneWidget);
+    expect(find.text('Her brain').hitTestable(), findsOneWidget);
   });
 
   testWidgets('the raised part of the Chat crystal can be tapped', (tester) async {

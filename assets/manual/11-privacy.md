@@ -10,4 +10,6 @@ There is no account, and nobody counts what you do. These are the only things th
 
 Your keys are locked by the phone and go only to the service each belongs to.
 
+**App lock.** In **Settings**, switch on **App lock**, and the app opens only with your thumbprint, your face or your phone's PIN: each time it is started, and after a minute away. A reminder's notification then does not show its words. The app never sees your thumbprint; the phone only answers yes or no.
+
 **To remove everything**, uninstall the app. Backups you saved yourself stay where you put them.

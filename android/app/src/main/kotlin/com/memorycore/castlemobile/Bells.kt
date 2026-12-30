@@ -29,9 +29,13 @@ object Bells {
     private const val CHANNEL = "reminders"
     private const val LIST = "list"
     private const val ANSWERS = "answers"
+    private const val PRIVATE = "private"
     private const val LATER_MINUTES = 10
 
     private fun store(context: Context) = context.getSharedPreferences("bells", Context.MODE_PRIVATE)
+
+    /** While the app is locked by its member, a notification says that there is a reminder, and not which. */
+    fun setPrivate(context: Context, on: Boolean) = store(context).edit().putBoolean(PRIVATE, on).apply()
 
     private fun wall() = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US)
 
@@ -79,10 +83,13 @@ object Bells {
             context, id, Intent(context, MainActivity::class.java).setAction(ACTION_OPEN),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        val hidden = store(context).getBoolean(PRIVATE, false)
+        val title = if (hidden) "A reminder" else bell.words
+        val line = if (hidden) "Open the app to read it" else "Reminder"
         builder.setSmallIcon(R.drawable.ic_bell)
-            .setContentTitle(bell.words)
-            .setContentText("Reminder")
-            .setStyle(Notification.BigTextStyle().bigText("Reminder").setBigContentTitle(bell.words))
+            .setContentTitle(title)
+            .setContentText(line)
+            .setStyle(Notification.BigTextStyle().bigText(line).setBigContentTitle(title))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)

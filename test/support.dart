@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:castlemobile/app_lock.dart';
 import 'package:castlemobile/bells.dart';
 import 'package:castlemobile/brain/brain.dart';
 import 'package:castlemobile/data/castle_memory.dart';
@@ -142,6 +143,7 @@ Future<CastleMemory> openApp(
   Brain Function(BrainMaker maker)? brainOf,
   HttpClient Function()? reportConnect,
   HerVoice Function(CastleMemory memory)? voiceOf,
+  FakeGuard? guard,
   bool opened = true,
 }) async {
   final kept = memory ?? (await tester.runAsync(emptyMemory))!;
@@ -156,6 +158,7 @@ Future<CastleMemory> openApp(
       brainOf: brainOf ?? Brain.of,
       reportConnect: reportConnect ?? noInternet,
       voiceOf: voiceOf ?? (memory) => HerVoice(memory, player: FakePlayer()),
+      guard: guard ?? FakeGuard(),
     ),
   );
   await settle(tester);
@@ -176,6 +179,28 @@ Future<void> settle(WidgetTester tester) async {
 
 /// Widget tests replace HttpClient with one that refuses everything; this is the true one again.
 class _RealHttp extends HttpOverrides {}
+
+/// The phone's own lock: it opens or refuses as the test says.
+class FakeGuard extends PhoneGuard {
+  FakeGuard({this.has = true, this.opens = true});
+
+  bool has;
+  bool opens;
+  var asked = 0;
+  bool? hidden;
+
+  @override
+  Future<bool> phoneHasLock() async => has;
+
+  @override
+  Future<bool> ask(String why) async {
+    asked++;
+    return opens;
+  }
+
+  @override
+  Future<void> hide(bool on) async => hidden = on;
+}
 
 /// A player that writes down what it was given. A line ends when the test says so, or at once.
 class FakePlayer extends PhonePlayer {
