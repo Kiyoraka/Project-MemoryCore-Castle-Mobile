@@ -1,6 +1,6 @@
 # Privacy policy
 
-This is the privacy policy of **MemoryCore Castle**, the Android app published by [DEVELOPER NAME]. Last changed on 30 December 2026.
+This is the privacy policy of **MemoryCore Castle**, the Android app published by Kiyoraka Ken. Last changed on 30 December 2026.
 
 **In short**
 
@@ -106,4 +106,4 @@ If the app begins to send something new, this page changes first, and the date a
 
 **Contact**
 
-[DEVELOPER NAME], [CONTACT EMAIL]
+Kiyoraka Ken, [CONTACT EMAIL]
