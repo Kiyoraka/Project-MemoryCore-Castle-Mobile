@@ -138,6 +138,7 @@ Future<CastleMemory> openApp(
   FakeBells? bells,
   CastleMap Function()? makeMap,
   Brain Function(BrainMaker maker)? brainOf,
+  HttpClient Function()? reportConnect,
   bool opened = true,
 }) async {
   final kept = memory ?? (await tester.runAsync(emptyMemory))!;
@@ -150,11 +151,16 @@ Future<CastleMemory> openApp(
       bells: bells ?? FakeBells(),
       makeMap: makeMap ?? FakeMap.new,
       brainOf: brainOf ?? Brain.of,
+      reportConnect: reportConnect ?? noInternet,
     ),
   );
   await settle(tester);
   return kept;
 }
+
+HttpClient noInternet() =>
+    HttpOverrides.runWithHttpOverrides(HttpClient.new, _RealHttp())
+      ..connectionFactory = (_, _, _) => throw const SocketException('none');
 
 /// Lets the database answer (real time) and the screen draw it (test time).
 Future<void> settle(WidgetTester tester) async {

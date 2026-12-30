@@ -107,4 +107,17 @@ CREATE TABLE places (
   CHECK (deleted_at IS NOT NULL OR google_id IS NOT NULL OR (latitude IS NOT NULL AND longitude IS NOT NULL))
 )''',
   ],
+  [
+    // What the member chose to report, until it has gone. Then its words are wiped.
+    '''
+CREATE TABLE reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL CHECK (kind IN ('answer', 'problem')),
+  reason TEXT NOT NULL,
+  words TEXT NOT NULL,
+  made_at INTEGER NOT NULL,
+  gone_at INTEGER
+)''',
+  ],
 ];

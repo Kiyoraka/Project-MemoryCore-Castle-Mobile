@@ -40,7 +40,7 @@ class Backup {
   static const _tables = ['companion', 'preferences', ...keptTables];
 
   /// Tables that must never leave the phone.
-  static const neverSaved = ['locked_keys'];
+  static const neverSaved = ['locked_keys', 'reports'];
 
   static const _kind = 'memorycore-castle-mobile-backup';
 

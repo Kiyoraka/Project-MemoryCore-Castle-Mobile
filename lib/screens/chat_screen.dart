@@ -16,6 +16,7 @@ import '../widgets/companion_name.dart';
 import '../widgets/crystal.dart';
 import '../widgets/glass.dart';
 import 'brain_screen.dart';
+import 'report_sheet.dart';
 import 'save_diary_screen.dart';
 
 /// The talk with the companion.
@@ -227,10 +228,39 @@ class HerWords extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text('It ended here, before the last word.', style: theme.tab),
             ),
+          if (line case final line?)
+            Row(
+              children: [
+                _SmallButton(
+                  icon: Icons.flag_outlined,
+                  tooltip: 'Report',
+                  onPressed: () => openAnswerReport(context, line.words),
+                ),
+              ],
+            ),
         ],
       ),
     );
   }
+}
+
+/// What can be done with an answer, quiet under its words but wide enough for a thumb.
+class _SmallButton extends StatelessWidget {
+  const _SmallButton({required this.icon, required this.tooltip, required this.onPressed});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    alignment: Alignment.centerLeft,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints.tightFor(width: 48, height: 40),
+    icon: Icon(icon, size: 19, color: CastleTheme.of(context).textFaint),
+    onPressed: onPressed,
+  );
 }
 
 /// Before the first word: the crystal breathes.

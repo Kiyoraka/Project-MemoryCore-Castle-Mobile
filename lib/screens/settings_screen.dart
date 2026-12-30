@@ -8,6 +8,7 @@ import 'backup_screen.dart';
 import 'brain_screen.dart';
 import 'companion_form.dart';
 import 'map_screen.dart';
+import 'report_sheet.dart';
 
 /// The companion, the member's own keys, the backup, and help.
 class SettingsScreen extends StatelessWidget {
@@ -53,7 +54,11 @@ class SettingsScreen extends StatelessWidget {
           title: 'Help',
           rows: [
             GlassRow(icon: Icons.menu_book_outlined, label: 'User manual'),
-            GlassRow(icon: Icons.report_gmailerrorred_rounded, label: 'Report a problem'),
+            GlassRow(
+              icon: Icons.report_gmailerrorred_rounded,
+              label: 'Report a problem',
+              onTap: () => openProblemReport(context),
+            ),
           ],
         ),
         Opacity(
