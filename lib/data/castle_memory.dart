@@ -3,11 +3,12 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'kept.dart';
+import 'key_vault.dart';
 import 'migrations.dart';
 
 /// The phone's own memory: one SQLite file, no server.
 class CastleMemory {
-  CastleMemory._(this.db, this.now)
+  CastleMemory._(this.db, this.now, PhoneLock lock)
     : chat = Shelf(db, now, 'chat_lines', ChatLine.fromRow, wiped: const {'words': ''}, order: 'made_at, id'),
       diary = Shelf(
         db,
@@ -31,11 +32,12 @@ class CastleMemory {
         now,
         'places',
         Place.fromRow,
-        wiped: const {'name': '', 'address': '', 'latitude': 0.0, 'longitude': 0.0},
+        wiped: const {'name': '', 'google_id': null, 'latitude': null, 'longitude': null, 'located_at': null},
         order: 'name COLLATE NOCASE, id',
       ),
       companion = CompanionCard(db, now),
-      preferences = Preferences(db, now);
+      preferences = Preferences(db, now),
+      keys = KeyVault(db, now, phone: lock);
 
   static const fileName = 'castle.sqlite';
 
@@ -49,12 +51,14 @@ class CastleMemory {
   final Shelf<Place> places;
   final CompanionCard companion;
   final Preferences preferences;
+  final KeyVault keys;
 
   static Future<CastleMemory> open({
     DatabaseFactory? factory,
     String? path,
     bool single = true,
     DateTime Function()? now,
+    PhoneLock lock = const PhoneLock(),
   }) async {
     final from = factory ?? databaseFactory;
     final db = await from.openDatabase(
@@ -68,9 +72,11 @@ class CastleMemory {
         onDowngrade: (_, from, to) => throw StateError('This memory is from a newer version of the app ($from > $to).'),
       ),
     );
-    final memory = CastleMemory._(db, now ?? DateTime.now);
+    final memory = CastleMemory._(db, now ?? DateTime.now, lock);
     await memory.companion.load();
     await memory.preferences.load();
+    await memory.keys.load();
+    await memory.forgetOldPositions();
     return memory;
   }
 
@@ -81,6 +87,33 @@ class CastleMemory {
         await db.execute(step);
       }
     }
+  }
+
+  /// How long a position that came from Google may stay. Google allows 30 days.
+  static const googlePositionLife = Duration(days: 29);
+
+  /// Forgets the positions Google no longer lets the phone keep. The place stays, and is asked for again on the map.
+  /// This is not an edit: the member changed nothing.
+  Future<void> forgetOldPositions() async {
+    final old = now().subtract(googlePositionLife).millisecondsSinceEpoch;
+    final changed = await db.update(
+      'places',
+      {'latitude': null, 'longitude': null, 'located_at': null},
+      where: 'google_id IS NOT NULL AND latitude IS NOT NULL AND (located_at IS NULL OR located_at < ?)',
+      whereArgs: [old],
+    );
+    if (changed > 0) places.changed();
+  }
+
+  /// Keeps a position Google just gave for a place already here.
+  Future<void> located(String uid, double latitude, double longitude) async {
+    await db.update(
+      'places',
+      {'latitude': latitude, 'longitude': longitude, 'located_at': now().millisecondsSinceEpoch},
+      where: 'uid = ? AND google_id IS NOT NULL AND deleted_at IS NULL',
+      whereArgs: [uid],
+    );
+    places.changed();
   }
 
   Future<void> close() => db.close();

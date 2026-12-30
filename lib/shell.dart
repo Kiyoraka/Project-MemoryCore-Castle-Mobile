@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'map/castle_map.dart';
 import 'screens/chat_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/map_screen.dart';
@@ -12,16 +13,31 @@ import 'widgets/castle_tab_bar.dart';
 
 /// The five screens over one backdrop. Each keeps its place while another is open.
 class CastleShell extends StatefulWidget {
-  const CastleShell({super.key, required this.tab});
+  const CastleShell({super.key, required this.tab, required this.makeMap});
 
   /// The open tab, held above so a tapped reminder can change it.
   final ValueNotifier<CastleTab> tab;
+  final CastleMap Function() makeMap;
 
   @override
   State<CastleShell> createState() => _CastleShellState();
 }
 
-class _CastleShellState extends State<CastleShell> {
+class _CastleShellState extends State<CastleShell> with RestorationMixin {
+  /// Android may tear the screen down and build it again (new wallpaper colours, little memory). The tab stays.
+  final _kept = RestorableInt(CastleTab.home.index);
+
+  @override
+  String get restorationId => 'shell';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_kept, 'tab');
+    // The first screen is not drawn yet, so nothing is told while it is being built.
+    if (initialRestore) widget.tab.value = CastleTab.values[_kept.value];
+  }
+
+  var _built = false;
   CastleTab get _tab => widget.tab.value;
 
   @override
@@ -33,10 +49,14 @@ class _CastleShellState extends State<CastleShell> {
   @override
   void dispose() {
     widget.tab.removeListener(_changed);
+    _kept.dispose();
     super.dispose();
   }
 
-  void _changed() => setState(() {});
+  void _changed() {
+    if (_built) _kept.value = widget.tab.value.index;
+    if (_built) setState(() {});
+  }
 
   void _open(CastleTab tab) {
     if (tab == _tab) return;
@@ -46,6 +66,7 @@ class _CastleShellState extends State<CastleShell> {
 
   @override
   Widget build(BuildContext context) {
+    _built = true;
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: CastleTheme.of(context).systemBars,
@@ -74,7 +95,7 @@ class _CastleShellState extends State<CastleShell> {
                               CastleTab.home => HomeScreen(onOpen: _open),
                               CastleTab.today => const TodayScreen(),
                               CastleTab.chat => const ChatScreen(),
-                              CastleTab.map => const MapScreen(),
+                              CastleTab.map => MapScreen(open: tab == _tab, makeMap: widget.makeMap),
                               CastleTab.settings => const SettingsScreen(),
                             },
                           ),

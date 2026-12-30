@@ -1,10 +1,13 @@
 import 'package:castlemobile/bells.dart';
 import 'package:castlemobile/data/castle_memory.dart';
 import 'package:castlemobile/data/kept.dart';
+import 'package:castlemobile/data/key_vault.dart';
 import 'package:castlemobile/main.dart';
+import 'package:castlemobile/map/castle_map.dart';
 import 'package:castlemobile/theme/aurora_glass.dart';
 import 'package:castlemobile/theme/castle_theme.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -14,14 +17,68 @@ Future<void> loadFont() => (FontLoader('Figtree')..addFont(rootBundle.load('asse
 /// A Wednesday.
 final testNow = DateTime(2026, 12, 30, 13);
 
-Future<CastleMemory> emptyMemory({DateTime Function()? now}) {
+Future<CastleMemory> emptyMemory({DateTime Function()? now, PhoneLock? lock}) {
   sqfliteFfiInit();
   return CastleMemory.open(
     factory: databaseFactoryFfiNoIsolate,
     path: inMemoryDatabasePath,
     single: false,
     now: now ?? () => testNow,
+    lock: lock ?? FakeLock(),
   );
+}
+
+/// Stands in for Android's Keystore: the box opens only by the lock and the name that made it.
+class FakeLock extends PhoneLock {
+  static var _made = 0;
+  final _boxes = <String, (String, String)>{};
+
+  @override
+  Future<String> lock(String name, String words) async {
+    final box = 'box-${++_made}';
+    _boxes[box] = (name, words);
+    return box;
+  }
+
+  @override
+  Future<String?> open(String name, String locked) async => switch (_boxes[locked]) {
+    (final by, final words) when by == name => words,
+    _ => null,
+  };
+}
+
+/// A map that writes down what it was asked, and says what the test tells it to.
+class FakeMap extends CastleMap {
+  String? key;
+  List<MapPin> pins = [];
+  List<String> located = [];
+  List<FoundPlace> finds = [];
+  String? searchProblem;
+  var gone = false;
+
+  @override
+  Future<void> start(String key, MapView view, String language) async => this.key = key;
+
+  @override
+  Future<List<FoundPlace>> search(String words) async {
+    if (searchProblem case final problem?) throw MapSearchProblem(problem);
+    return finds;
+  }
+
+  @override
+  Future<void> locate(String uid, String googleId) async => located.add(googleId);
+
+  @override
+  Future<void> showPins(List<MapPin> pins) async => this.pins = pins;
+
+  @override
+  Future<void> goTo(double lat, double lng) async {}
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
+
+  @override
+  void dispose() => gone = true;
 }
 
 /// Android's side of the bell, written down instead of rung.
@@ -73,10 +130,13 @@ Future<CastleMemory> openApp(
   CastleTheme theme = auroraGlass,
   CastleMemory? memory,
   FakeBells? bells,
+  CastleMap Function()? makeMap,
 }) async {
   final kept = memory ?? (await tester.runAsync(emptyMemory))!;
   addTearDown(() => tester.runAsync(kept.close));
-  await tester.pumpWidget(CastleApp(memory: kept, theme: theme, bells: bells ?? FakeBells()));
+  await tester.pumpWidget(
+    CastleApp(memory: kept, theme: theme, bells: bells ?? FakeBells(), makeMap: makeMap ?? FakeMap.new),
+  );
   await settle(tester);
   return kept;
 }

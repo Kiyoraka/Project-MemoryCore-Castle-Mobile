@@ -40,7 +40,7 @@ class Backup {
   static const _tables = ['companion', 'preferences', ...keptTables];
 
   /// Tables that must never leave the phone.
-  static const neverSaved = <String>[];
+  static const neverSaved = ['locked_keys'];
 
   static const _kind = 'memorycore-castle-mobile-backup';
 
@@ -57,9 +57,7 @@ class Backup {
       return {
         for (final table in _tables)
           // `id` is this phone's own numbering and means nothing on another.
-          table: [
-            for (final row in await txn.query(table)) {...row}..remove('id'),
-          ],
+          table: [for (final row in await txn.query(table)) _outside(table, row)],
       };
     });
     final text = jsonEncode({
@@ -70,6 +68,12 @@ class Backup {
     });
     return Uint8List.fromList(gzip.encode(utf8.encode(text)));
   }
+
+  /// A row as it may stand in a file: a position from Google is only lent to this phone, so it stays behind.
+  static Cells _outside(String table, Cells row) => {
+    ...row,
+    if (table == 'places' && row['google_id'] != null) ...{'latitude': null, 'longitude': null, 'located_at': null},
+  }..remove('id');
 
   /// Reads and checks a file. It throws a [BackupProblem] and changes nothing.
   Future<BackupFile> read(Uint8List bytes) async {

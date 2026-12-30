@@ -80,4 +80,31 @@ CREATE TABLE preferences (
   edited_at INTEGER NOT NULL
 )''',
   ],
+  [
+    // A key as Android's Keystore locked it, and its last four characters so the member can tell which one it is.
+    '''
+CREATE TABLE locked_keys (
+  name TEXT PRIMARY KEY,
+  locked TEXT NOT NULL,
+  tail TEXT NOT NULL,
+  edited_at INTEGER NOT NULL
+)''',
+    // Google lets an app keep a place's id, but not its name or address, and its position only for 30 days. So a
+    // place is kept under the member's own name for it, and [located_at] says when its position was last asked.
+    'DROP TABLE places',
+    '''
+CREATE TABLE places (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  google_id TEXT,
+  latitude REAL,
+  longitude REAL,
+  located_at INTEGER,
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER,
+  CHECK (deleted_at IS NOT NULL OR google_id IS NOT NULL OR (latitude IS NOT NULL AND longitude IS NOT NULL))
+)''',
+  ],
 ];

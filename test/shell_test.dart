@@ -90,6 +90,15 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the open tab is still open after Android builds the screen again', (tester) async {
+    await openApp(tester);
+    await tester.tap(_tab(CastleTab.settings));
+    await settle(tester);
+    await tester.restartAndRestore();
+    await settle(tester);
+    expect(find.text('User manual').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('the raised part of the Chat crystal can be tapped', (tester) async {
     await openApp(tester);
     final bar = tester.getRect(find.byType(CastleTabBar));

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'bells.dart';
 import 'data/castle_memory.dart';
 import 'data/memory_scope.dart';
+import 'map/castle_map.dart';
+import 'map/google_web_map.dart';
 import 'shell.dart';
 import 'theme/aurora_glass.dart';
 import 'theme/castle_theme.dart';
@@ -16,13 +18,20 @@ Future<void> main() async {
 }
 
 class CastleApp extends StatefulWidget {
-  const CastleApp({super.key, required this.memory, this.theme = auroraGlass, this.bells = const Bells()});
+  const CastleApp({
+    super.key,
+    required this.memory,
+    this.theme = auroraGlass,
+    this.bells = const Bells(),
+    this.makeMap = GoogleWebMap.new,
+  });
 
   final CastleMemory memory;
 
   /// The one look every screen reads from.
   final CastleTheme theme;
   final Bells bells;
+  final CastleMap Function() makeMap;
 
   @override
   State<CastleApp> createState() => _CastleAppState();
@@ -56,9 +65,10 @@ class _CastleAppState extends State<CastleApp> {
         child: MaterialApp(
           title: 'MemoryCore Castle',
           debugShowCheckedModeBanner: false,
+          restorationScopeId: 'castle',
           navigatorKey: _navigator,
           theme: widget.theme.toMaterial(),
-          home: CastleShell(tab: _tab),
+          home: CastleShell(tab: _tab, makeMap: widget.makeMap),
         ),
       ),
     ),

@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/key_vault.dart';
+import '../data/memory_scope.dart';
 import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
 import 'backup_screen.dart';
+import 'map_screen.dart';
 
 /// The companion, the member's own keys, the backup, and help.
 class SettingsScreen extends StatelessWidget {
@@ -17,7 +20,12 @@ class SettingsScreen extends StatelessWidget {
           const GlassRow(icon: Icons.person_outline_rounded, label: 'Companion'),
           const GlassRow(icon: Icons.psychology_outlined, label: 'Her brain', state: 'No key'),
           const GlassRow(icon: Icons.graphic_eq_rounded, label: 'Her voice', state: 'No key'),
-          const GlassRow(icon: Icons.map_outlined, label: 'Map key', state: 'No key'),
+          _KeyRow(
+            icon: Icons.map_outlined,
+            label: 'Map key',
+            names: const [KeyName.google],
+            onTap: () => openMapKeySheet(context),
+          ),
           GlassRow(
             icon: Icons.save_alt_rounded,
             label: 'Backup',
@@ -40,4 +48,36 @@ class SettingsScreen extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// A row that says which key is kept, by its last four characters.
+class _KeyRow extends StatelessWidget {
+  const _KeyRow({required this.icon, required this.label, required this.names, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final List<KeyName> names;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final keys = MemoryScope.of(context).keys;
+    return ListenableBuilder(
+      listenable: keys,
+      builder: (context, _) {
+        final kept = names.where(keys.has).firstOrNull;
+        final tail = kept == null ? null : keys.tail(kept);
+        return GlassRow(
+          icon: icon,
+          label: label,
+          state: switch (tail) {
+            null => 'No key',
+            '' => 'Kept',
+            _ => '...$tail',
+          },
+          onTap: onTap,
+        );
+      },
+    );
+  }
 }

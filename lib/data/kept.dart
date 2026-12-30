@@ -122,30 +122,34 @@ class Note extends Kept {
   Cells toRow() => {'words': words};
 }
 
+/// A place under the member's own name for it. One found through Google keeps Google's id, and its position only for
+/// a while ([locatedAt]); one pinned by hand is the member's own.
 class Place extends Kept {
-  Place({
-    super.uid,
-    super.id,
-    required this.name,
-    required this.address,
-    required this.latitude,
-    required this.longitude,
-  });
+  Place({super.uid, super.id, required this.name, this.googleId, this.latitude, this.longitude, this.locatedAt})
+    : assert(googleId != null || (latitude != null && longitude != null));
 
   Place.fromRow(super.row)
     : name = row['name']! as String,
-      address = row['address']! as String,
-      latitude = (row['latitude']! as num).toDouble(),
-      longitude = (row['longitude']! as num).toDouble(),
+      googleId = row['google_id'] as String?,
+      latitude = (row['latitude'] as num?)?.toDouble(),
+      longitude = (row['longitude'] as num?)?.toDouble(),
+      locatedAt = _time(row['located_at']),
       super.fromRow();
 
   final String name;
-  final String address;
-  final double latitude;
-  final double longitude;
+  final String? googleId;
+  final double? latitude;
+  final double? longitude;
+  final DateTime? locatedAt;
 
   @override
-  Cells toRow() => {'name': name, 'address': address, 'latitude': latitude, 'longitude': longitude};
+  Cells toRow() => {
+    'name': name,
+    'google_id': googleId,
+    'latitude': latitude,
+    'longitude': longitude,
+    'located_at': googleId == null ? null : locatedAt?.millisecondsSinceEpoch,
+  };
 }
 
 /// Who the companion is, and whom it speaks with. There is one.

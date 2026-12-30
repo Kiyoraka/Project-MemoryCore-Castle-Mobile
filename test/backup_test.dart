@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:castlemobile/data/backup.dart';
 import 'package:castlemobile/data/castle_memory.dart';
 import 'package:castlemobile/data/kept.dart';
+import 'package:castlemobile/data/key_vault.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -27,7 +28,7 @@ void main() {
     await old.diary.put(DiaryPage(day: '2026-12-29', title: 'The lake', words: 'Quiet.\nVery quiet.'));
     await old.reminders.put(Reminder(words: 'Pay rent', dueDay: '2026-12-31', dueMinute: 600));
     await old.notes.put(Note(words: 'Milk'));
-    await old.places.put(Place(name: 'Office', address: 'Main road', latitude: 3.139, longitude: 101.6869));
+    await old.places.put(Place(name: 'Office', latitude: 3.139, longitude: 101.6869));
     final gone = await old.notes.put(Note(words: 'deleted words'));
     await old.notes.remove(gone.uid);
   });
@@ -83,6 +84,20 @@ void main() {
     final saved = (_unpack(await Backup(old).write())['tables'] as Map<String, dynamic>).keys.toSet();
     expect(saved.union({...Backup.neverSaved}), all);
     expect(saved.intersection({...Backup.neverSaved}), isEmpty);
+  });
+
+  test('no key and no position lent by Google is ever in a file', () async {
+    await old.keys.save(KeyName.anthropic, 'sk-secret-words-1234');
+    await old.places.put(Place(name: 'Cafe', googleId: 'g1', latitude: 1.5, longitude: 2.5, locatedAt: testNow));
+    final text = utf8.decode(gzip.decode(await Backup(old).write()));
+    expect(text, isNot(contains('secret')));
+    expect(text, isNot(contains('1234')));
+    expect(text, isNot(contains('box-')));
+    expect(text, isNot(contains('2.5')));
+    await carry(old, fresh);
+    final cafe = (await fresh.places.all()).firstWhere((p) => p.name == 'Cafe');
+    expect((cafe.googleId, cafe.latitude), ('g1', null));
+    expect(fresh.keys.has(KeyName.anthropic), isFalse);
   });
 
   test('a file that is not right is refused and changes nothing', () async {

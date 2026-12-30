@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  html, body, #map { height: 100%; margin: 0; background: #0b1440; }
+  .pin { position: absolute; transform: translate(-50%, -100%); width: 30px; height: 40px; }
+  .pin.found svg { filter: drop-shadow(0 0 6px #5cc8ff); }
+  .pin svg { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+'use strict';
+// The page speaks to the app through `Castle.postMessage`, one JSON line at a time. The key arrives by `start` and is
+// never written into the page.
+const say = (type, more) => Castle.postMessage(JSON.stringify({ type, ...more }));
+
+// Google names what is wrong with a key only on the console, so that is where it is read.
+const plainError = console.error.bind(console);
+console.error = (...words) => {
+  const code = /([A-Za-z]+MapError)/.exec(words.map(String).join(' '));
+  if (code) say('refused', { code: code[1] });
+  plainError(...words);
+};
+window.gm_authFailure = () => say('refused', { code: '' });
+
+const NIGHT = [
+  { elementType: 'geometry', stylers: [{ color: '#101b4a' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#b9c6ee' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#0b1440' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#2c3a76' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#44549c' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#12463f' }] },
+  { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#263368' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0d4a7a' }] },
+];
+const PIN = '<svg viewBox="0 0 30 40"><path fill="FILL" stroke="#f2fbff" stroke-width="1.5" ' +
+  'd="M15 38.5C15 38.5 28.5 24 28.5 14.5A13.5 13.5 0 0 0 1.5 14.5C1.5 24 15 38.5 15 38.5Z"/>' +
+  '<path fill="#e6f8ff" d="M15 6.5L20.5 14L15 23L9.5 14Z"/></svg>';
+
+let map, Place, Pin, pins = [], lang;
+
+function start(key, view, language) {
+  lang = language;
+  window.ready = async () => {
+    try {
+      const { Map, OverlayView } = await google.maps.importLibrary('maps');
+      Pin = class extends OverlayView {
+        constructor(spot) { super(); this.spot = spot; }
+        onAdd() {
+          this.box = document.createElement('div');
+          this.box.className = 'pin ' + this.spot.kind;
+          this.box.innerHTML = PIN.replace('FILL', this.spot.kind === 'found' ? '#6a4de6' : '#1678ac');
+          this.box.addEventListener('click', (e) => { e.stopPropagation(); say('pin', { id: this.spot.id }); });
+          OverlayView.preventMapHitsAndGesturesFrom(this.box);
+          this.getPanes().overlayMouseTarget.appendChild(this.box);
+        }
+        draw() {
+          const at = this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.spot.lat, this.spot.lng));
+          if (at) { this.box.style.left = at.x + 'px'; this.box.style.top = at.y + 'px'; }
+        }
+        onRemove() { this.box.remove(); }
+      };
+      map = new Map(document.getElementById('map'), {
+        center: { lat: view.lat, lng: view.lng }, zoom: view.zoom, styles: NIGHT, backgroundColor: '#0b1440',
+        disableDefaultUI: true, gestureHandling: 'greedy', clickableIcons: false, keyboardShortcuts: false,
+      });
+      map.addListener('idle', () => {
+        const c = map.getCenter();
+        say('view', { lat: c.lat(), lng: c.lng(), zoom: map.getZoom() });
+      });
+      listenForHold(OverlayView);
+      say('ready');
+    } catch (e) { say('broken', { words: String(e && e.message || e) }); }
+  };
+  const tag = document.createElement('script');
+  tag.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({
+    key, v: 'weekly', loading: 'async', callback: 'ready', language, auth_referrer_policy: 'origin',
+  });
+  tag.onerror = () => say('offline');
+  document.head.appendChild(tag);
+}
+
+// A finger held still on the map. Google's own event for it does not come from a touch screen, so it is timed here.
+function listenForHold(OverlayView) {
+  const ruler = new OverlayView();
+  ruler.onAdd = ruler.draw = ruler.onRemove = () => {};
+  ruler.setMap(map);
+  const box = document.getElementById('map');
+  let timer, from;
+  const stop = () => { clearTimeout(timer); from = null; };
+  box.addEventListener('touchstart', (e) => {
+    stop();
+    if (e.touches.length !== 1 || e.target.closest('.pin, a, button')) return;
+    from = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    timer = setTimeout(() => {
+      const at = ruler.getProjection()?.fromContainerPixelToLatLng(new google.maps.Point(from.x, from.y));
+      if (at) say('held', { lat: at.lat(), lng: at.lng() });
+    }, 600);
+  }, { capture: true, passive: true });
+  box.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    if (from && Math.hypot(t.clientX - from.x, t.clientY - from.y) > 10) stop();
+  }, { capture: true, passive: true });
+  for (const end of ['touchend', 'touchcancel']) box.addEventListener(end, stop, { capture: true, passive: true });
+}
+
+async function places() {
+  if (!Place) ({ Place } = await google.maps.importLibrary('places'));
+  return Place;
+}
+
+async function search(turn, words) {
+  try {
+    const { places: found } = await (await places()).searchByText({
+      textQuery: words, fields: ['id', 'displayName', 'formattedAddress', 'location'],
+      locationBias: map.getCenter(), maxResultCount: 8, language: lang,
+    });
+    say('found', { turn, places: (found || []).filter((p) => p.location).map((p) => ({
+      id: p.id, name: p.displayName || '', address: p.formattedAddress || '',
+      lat: p.location.lat(), lng: p.location.lng(),
+    })) });
+  } catch (e) { say('notFound', { turn, words: String(e && e.message || e) }); }
+}
+
+async function locate(uid, id) {
+  try {
+    const place = new (await places())({ id });
+    await place.fetchFields({ fields: ['location'] });
+    say('located', { uid, lat: place.location.lat(), lng: place.location.lng() });
+  } catch (e) { /* It keeps its name in the list; the next opening asks again. */ }
+}
+
+function showPins(spots) {
+  pins.forEach((p) => p.setMap(null));
+  pins = spots.map((spot) => { const p = new Pin(spot); p.setMap(map); return p; });
+}
+
+function goTo(lat, lng) {
+  map.panTo({ lat, lng });
+  if (map.getZoom() < 15) map.setZoom(15);
+}
+</script>
+</body>
+</html>

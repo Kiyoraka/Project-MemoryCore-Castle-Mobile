@@ -74,7 +74,7 @@ void main() {
   test('every kind can be kept, read and deleted', () async {
     await memory.chat.put(ChatLine(fromMember: false, words: 'Hello', cutShort: true));
     await memory.reminders.put(Reminder(words: 'Pay rent', dueDay: '2026-12-31', dueMinute: 570));
-    await memory.places.put(Place(name: 'Office', address: 'Main road', latitude: 3.1, longitude: 101.6));
+    await memory.places.put(Place(name: 'Office', latitude: 3.1, longitude: 101.6));
     final line = (await memory.chat.all()).single;
     final reminder = (await memory.reminders.all()).single;
     final place = (await memory.places.all()).single;
