@@ -7,6 +7,7 @@ import '../widgets/screen_page.dart';
 import 'backup_screen.dart';
 import 'brain_screen.dart';
 import 'companion_form.dart';
+import 'manual_screen.dart';
 import 'map_screen.dart';
 import 'report_sheet.dart';
 import 'voice_screen.dart';
@@ -59,7 +60,7 @@ class SettingsScreen extends StatelessWidget {
         GlassGroup(
           title: 'Help',
           rows: [
-            GlassRow(icon: Icons.menu_book_outlined, label: 'User manual'),
+            GlassRow(icon: Icons.menu_book_outlined, label: 'User manual', onTap: () => openManual(context)),
             GlassRow(
               icon: Icons.report_gmailerrorred_rounded,
               label: 'Report a problem',

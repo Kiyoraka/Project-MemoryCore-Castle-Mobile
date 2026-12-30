@@ -1,0 +1,13 @@
+# What leaves your phone
+
+There is no account, and nobody counts what you do. These are the only things that leave the phone, and only when you use them:
+
+- **You talk**: your message, the newest part of the talk, your companion's name and character, your three newest diary pages and your open reminders go to Anthropic or OpenAI, whichever you chose.
+- **You save the diary**: the talk of that day goes there too.
+- **She speaks**: the words to be spoken go to ElevenLabs.
+- **You open the map or search**: what you look at and search for goes to Google.
+- **You send a report**: the text you were shown, and the app's version, go to the one who makes this app.
+
+Your keys are locked by the phone and go only to the service each belongs to.
+
+**To remove everything**, uninstall the app. Backups you saved yourself stay where you put them.

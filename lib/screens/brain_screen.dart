@@ -4,6 +4,7 @@ import '../brain/brain.dart';
 import '../brain/chosen_brain.dart';
 import '../data/castle_memory.dart';
 import '../data/memory_scope.dart';
+import '../manual.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
@@ -16,6 +17,7 @@ Future<void> openBrainKeySheet(BuildContext context, BrainMaker maker) {
   return openKeySheet(
     context,
     maker.key,
+    manualPage: Manual.aiKey,
     about:
         'A key from your own ${maker.label} account. Each message uses a little of your credit there. '
         'A chat subscription is not a key.',

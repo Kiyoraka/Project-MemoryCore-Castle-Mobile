@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/key_vault.dart';
 import '../data/memory_scope.dart';
+import '../manual.dart';
 import '../theme/castle_theme.dart';
 import '../voice/eleven_labs.dart';
 import '../voice/her_voice.dart';
@@ -17,6 +18,7 @@ Future<void> openVoiceKeySheet(BuildContext context) {
   return openKeySheet(
     context,
     KeyName.elevenlabs,
+    manualPage: Manual.voiceKey,
     about:
         'A key from your own ElevenLabs account, allowed Text to Speech and Voices: Read, with a monthly limit. '
         'Each spoken answer uses some of your credit there.',

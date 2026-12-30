@@ -24,6 +24,8 @@ flutter:
   assets:
     - assets/fonts/Figtree-OFL.txt
     - assets/map/map.html
+    - assets/manual/
+    - assets/manual/pictures/
   fonts:
     - family: Figtree
       fonts:

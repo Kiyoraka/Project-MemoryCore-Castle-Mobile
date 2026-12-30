@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/key_vault.dart';
 import '../data/memory_scope.dart';
+import '../screens/manual_screen.dart';
 import '../theme/castle_theme.dart';
 import 'castle_page.dart';
 import 'glass.dart';
@@ -13,14 +14,18 @@ Future<void> openKeySheet(
   BuildContext context,
   KeyName name, {
   required String about,
+  required String manualPage,
   Future<String?> Function(String key)? test,
-}) => showCastleSheet<void>(context, (_) => _KeyForm(name: name, about: about, test: test));
+}) => showCastleSheet<void>(context, (_) => _KeyForm(name: name, about: about, manualPage: manualPage, test: test));
 
 class _KeyForm extends StatefulWidget {
-  const _KeyForm({required this.name, required this.about, this.test});
+  const _KeyForm({required this.name, required this.about, required this.manualPage, this.test});
 
   final KeyName name;
   final String about;
+
+  /// The page that shows how to get this key.
+  final String manualPage;
   final Future<String?> Function(String key)? test;
 
   @override
@@ -86,6 +91,14 @@ class _KeyFormState extends State<_KeyForm> {
         Text('${widget.name.from} key', style: theme.title),
         const SizedBox(height: 4),
         Text(widget.about, style: theme.bodySoft),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: () => openManualPage(context, widget.manualPage),
+            child: Text('How do I get one?', style: theme.body.copyWith(color: theme.accent)),
+          ),
+        ),
         if (had) ...[
           const SizedBox(height: 12),
           Text(

@@ -7,6 +7,7 @@ import '../data/kept.dart';
 import '../data/key_vault.dart';
 import '../data/memory_scope.dart';
 import '../links.dart';
+import '../manual.dart';
 import '../map/castle_map.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
@@ -15,12 +16,14 @@ import '../widgets/glass.dart';
 import '../widgets/glass_field.dart';
 import '../widgets/key_sheet.dart';
 import '../widgets/screen_page.dart';
+import 'manual_screen.dart';
 
 const mapKeyAbout =
     'The map uses your own Google key, from your own Google account. Google gives free use each month, and may charge '
     'you above it.';
 
-Future<void> openMapKeySheet(BuildContext context) => openKeySheet(context, KeyName.google, about: mapKeyAbout);
+Future<void> openMapKeySheet(BuildContext context) =>
+    openKeySheet(context, KeyName.google, about: mapKeyAbout, manualPage: Manual.googleKey);
 
 /// The map, drawn with the member's own Google key. Without one, a card says so.
 class MapScreen extends StatefulWidget {
@@ -79,6 +82,10 @@ class _NoKey extends StatelessWidget {
               Text('The map uses your own Google key. Everything else works without it.', style: theme.bodySoft),
               const SizedBox(height: 16),
               AccentButton(label: 'Add a key', onPressed: () => openMapKeySheet(context)),
+              TextButton(
+                onPressed: () => openManualPage(context, Manual.googleKey),
+                child: Text('How to get a key', style: theme.body.copyWith(color: theme.accent)),
+              ),
             ],
           ),
         ),
