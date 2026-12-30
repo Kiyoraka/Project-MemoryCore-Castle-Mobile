@@ -73,7 +73,7 @@ We do not ask for your name, and the app adds nothing about you or your phone. B
 
 With no internet the report waits on your phone and goes later. Once it has gone, its words are wiped from the app's list of reports.
 
-We use reports only to find and fix problems and to make harmful answers less likely. We do not sell them or pass them on. How long we keep a report: [HOW LONG REPORTS ARE KEPT]. Our server sees the internet address a report comes from, as every server does. To have a report deleted sooner, write to us with its day, its time and some of its words.
+We use reports only to find and fix problems and to make harmful answers less likely. We do not sell them or pass them on. We keep a report for 12 months, and then it is deleted. Our server sees the internet address a report comes from, as every server does. To have a report deleted sooner, write to us with its day, its time and some of its words.
 
 **Backups**
 
