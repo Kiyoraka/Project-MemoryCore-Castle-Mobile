@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:castlemobile/app_lock.dart';
 import 'package:castlemobile/bells.dart';
 import 'package:castlemobile/brain/brain.dart';
+import 'package:castlemobile/brain/chosen_brain.dart';
+import 'package:castlemobile/brain/consent.dart';
 import 'package:castlemobile/data/castle_memory.dart';
 import 'package:castlemobile/data/kept.dart';
 import 'package:castlemobile/data/key_vault.dart';
@@ -134,6 +136,7 @@ class FakeBells extends Bells {
   }
 }
 
+/// [agreed]: the member said yes before to what goes to the chosen brain, or to Anthropic when none is chosen yet.
 Future<CastleMemory> openApp(
   WidgetTester tester, {
   CastleTheme theme = auroraGlass,
@@ -145,10 +148,14 @@ Future<CastleMemory> openApp(
   HerVoice Function(CastleMemory memory)? voiceOf,
   FakeGuard? guard,
   bool opened = true,
+  bool agreed = true,
 }) async {
   final kept = memory ?? (await tester.runAsync(emptyMemory))!;
   addTearDown(() => tester.runAsync(kept.close));
   if (opened) await tester.runAsync(() => kept.companion.save(testCompanion));
+  if (agreed) {
+    await tester.runAsync(() => Consent(kept.preferences).give(ChosenBrain(kept).maker ?? BrainMaker.anthropic));
+  }
   await tester.pumpWidget(
     CastleApp(
       memory: kept,

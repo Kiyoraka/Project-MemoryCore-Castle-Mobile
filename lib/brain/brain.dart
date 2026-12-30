@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../data/key_vault.dart';
+import 'consent.dart';
 import 'talking.dart';
 
 /// Who thinks for the companion, on the member's own key.
@@ -76,19 +77,28 @@ abstract class Brain {
   static const mostTokens = 16000;
 
   /// Says [turns] to the brain, which first reads [letter]: who it is, and what the phone remembers.
+  ///
+  /// Every word of the member's that goes to a brain goes through here, so here it is held back until they agreed.
+  /// [models] sends the key and nothing else, and needs no [consent].
   Stream<BrainNews> talk({
+    required Consent consent,
     required String key,
     required BrainModel model,
     required String letter,
     required List<Turn> turns,
-  }) => streamAnswer(
-    client: _connect(),
-    address: talkAddress,
-    headers: talkHeaders(key, model),
-    body: talkBody(model, letter, turns),
-    read: readEvent,
-    problem: problem,
-  );
+  }) {
+    if (!consent.given(maker)) {
+      return Stream.error(BrainProblem('Nothing was sent. First agree to what goes to ${maker.label}.'));
+    }
+    return streamAnswer(
+      client: _connect(),
+      address: talkAddress,
+      headers: talkHeaders(key, model),
+      body: talkBody(model, letter, turns),
+      read: readEvent,
+      problem: problem,
+    );
+  }
 
   Future<List<BrainModel>> models(String key) async {
     final client = _connect();

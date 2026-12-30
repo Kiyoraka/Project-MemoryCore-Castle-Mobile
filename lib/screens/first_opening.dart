@@ -103,6 +103,8 @@ class _FirstOpeningState extends State<FirstOpening> with RestorationMixin {
             style: theme.bodySoft,
             textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 8),
+          Text('For adults, 18 and over.', style: theme.body, textAlign: TextAlign.center),
           const SizedBox(height: 24),
           CompanionFields(
             name: _name.value,

@@ -8,6 +8,8 @@ Your companion begins with three things: its name, the name it calls you by, and
 2. Tap a **character** to begin with, then change the words as you like. Two or three honest sentences are enough.
 3. Tap **Next**, and choose **Anthropic** or **OpenAI** if you have a key. If not, tap **Later**.
 
+The app is for adults, 18 and over.
+
 With **Later**, the diary, reminders, notes and backup all work. Only talking waits for a key.
 
 > Do you have a backup from another phone? Tap **I have a backup file** on the first page.

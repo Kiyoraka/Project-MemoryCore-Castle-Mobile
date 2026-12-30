@@ -21,7 +21,8 @@ class GoogleWebMap extends CastleMap {
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
     ..setBackgroundColor(const Color(0x00000000));
 
-  /// The key is in the addresses Google's page loads, so what the web view kept of them goes when the app is left.
+  /// The key is in the addresses Google's page loads, so what the web view kept of them goes when the app is left. With
+  /// it go the cookies and what the page stored: this is the only web view of the app, so all of them are Google's.
   late final _life = AppLifecycleListener(onHide: _forget);
   final _loaded = Completer<void>();
   final _searches = <int, Completer<List<FoundPlace>>>{};
@@ -135,7 +136,11 @@ class GoogleWebMap extends CastleMap {
   @override
   Widget build(BuildContext context) => WebViewWidget(controller: _page);
 
-  void _forget() => unawaited(_page.clearCache());
+  void _forget() {
+    unawaited(_page.clearCache());
+    unawaited(_page.clearLocalStorage());
+    unawaited(WebViewCookieManager().clearCookies());
+  }
 
   @override
   void dispose() {

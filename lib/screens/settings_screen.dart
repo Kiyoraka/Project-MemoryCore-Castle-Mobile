@@ -4,6 +4,7 @@ import '../app_lock.dart';
 import '../data/key_vault.dart';
 import '../data/memory_scope.dart';
 import '../lataif/lataif_counter.dart';
+import '../manual.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
@@ -96,17 +97,16 @@ class SettingsScreen extends StatelessWidget {
           rows: [
             GlassRow(icon: Icons.menu_book_outlined, label: 'User manual', onTap: () => openManual(context)),
             GlassRow(
+              icon: Icons.privacy_tip_outlined,
+              label: 'Privacy policy',
+              onTap: () => openManualPage(context, Manual.privacyPolicy),
+            ),
+            GlassRow(
               icon: Icons.report_gmailerrorred_rounded,
               label: 'Report a problem',
               onTap: () => openProblemReport(context),
             ),
           ],
-        ),
-        Opacity(
-          opacity: 0.6,
-          child: GlassGroup(
-            rows: [GlassRow(icon: Icons.castle_outlined, label: 'Castle', state: 'Coming later')],
-          ),
         ),
       ],
     );

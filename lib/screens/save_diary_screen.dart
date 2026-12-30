@@ -13,6 +13,8 @@ import '../widgets/crystal.dart';
 import '../widgets/glass.dart';
 import '../widgets/glass_field.dart';
 import 'brain_screen.dart';
+import 'report_sheet.dart';
+import 'what_goes_screen.dart';
 
 /// Opens the writing of the day, or says why there is nothing to write from.
 Future<void> openSaveDiary(BuildContext context) async {
@@ -23,6 +25,7 @@ Future<void> openSaveDiary(BuildContext context) async {
     final name = memory.companion.value?.name ?? 'your companion';
     return sayLine(context, 'Talk with $name first, and the page is written from it.');
   }
+  if (!await askToAgree(context) || !context.mounted) return;
   await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SaveDiaryScreen(day: day)));
 }
 
@@ -131,7 +134,12 @@ class _SaveDiaryScreenState extends State<SaveDiaryScreen> {
                   children: [
                     Text(problem.words, style: theme.body),
                     const SizedBox(height: 12),
-                    AccentButton(label: 'Try again', onPressed: writer.write),
+                    AccentButton(
+                      label: 'Try again',
+                      onPressed: () async {
+                        if (await askToAgree(context) && mounted) await writer.write();
+                      },
+                    ),
                     if (problem.key)
                       TextButton(
                         onPressed: () =>
@@ -175,6 +183,9 @@ class _SaveDiaryScreenState extends State<SaveDiaryScreen> {
                   if (writer.cutShort) 'It ended before the last word. You can finish it yourself.',
                   'Read it, and change what you like. It is kept only when you say so.',
                   if (writer.earlier != null) 'It takes the place of the earlier page of this day.',
+                  if (writer.beside)
+                    'This day already has a page, which was not sent. It stays as it is, and this one is kept beside '
+                        'it.',
                 ].join(' '),
                 style: theme.bodySoft,
               ),
@@ -182,7 +193,18 @@ class _SaveDiaryScreenState extends State<SaveDiaryScreen> {
               GlassField(controller: _title, hint: 'Title', lines: 2, onChanged: (_) => setState(() {})),
               const SizedBox(height: 12),
               GlassField(controller: _words, hint: 'The day', lines: 24, onChanged: (_) => setState(() {})),
-              const SizedBox(height: 20),
+              if (writer.written.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(minimumSize: const Size(96, 48)),
+                    // What the brain wrote, not what the member made of it.
+                    onPressed: () => openAnswerReport(context, writer.written),
+                    icon: Icon(Icons.flag_outlined, size: 19, color: theme.textSoft),
+                    label: Text('Report', style: theme.bodySoft),
+                  ),
+                ),
+              const SizedBox(height: 12),
               AccentButton(label: 'Keep it', onPressed: _written ? _keep : null),
             ],
           ],

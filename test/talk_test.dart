@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:castlemobile/brain/brain.dart';
 import 'package:castlemobile/brain/chosen_brain.dart';
+import 'package:castlemobile/brain/consent.dart';
 import 'package:castlemobile/brain/letter.dart';
 import 'package:castlemobile/brain/talk.dart';
 import 'package:castlemobile/data/castle_memory.dart';
@@ -42,6 +43,7 @@ void main() {
     await memory.keys.save(BrainMaker.anthropic.key, 'the-secret-key-1');
     await memory.keys.save(BrainMaker.openai.key, 'the-secret-key-2');
     await ChosenBrain(memory).choose(BrainMaker.anthropic, _opus);
+    await Consent(memory.preferences).give(BrainMaker.anthropic);
     talk = Talk(memory, service.brain);
   });
   tearDown(() async {
@@ -121,6 +123,7 @@ void main() {
 
   test('OpenAI: the same talk in its own shape, and it is asked not to keep it', () async {
     await ChosenBrain(memory).choose(BrainMaker.openai, _sol);
+    await Consent(memory.preferences).give(BrainMaker.openai);
     streams([
       {'type': 'response.created'},
       {'type': 'response.output_text.delta', 'delta': 'Good '},

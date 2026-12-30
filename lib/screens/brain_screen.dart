@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brain/brain.dart';
 import '../brain/chosen_brain.dart';
+import '../brain/consent.dart';
 import '../data/castle_memory.dart';
 import '../data/memory_scope.dart';
 import '../manual.dart';
@@ -9,6 +10,7 @@ import '../theme/castle_theme.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
 import '../widgets/key_sheet.dart';
+import 'what_goes_screen.dart';
 
 /// Asks for a brain's key, tries it once, and chooses its first model.
 Future<void> openBrainKeySheet(BuildContext context, BrainMaker maker) {
@@ -81,6 +83,8 @@ class _BrainScreenState extends State<BrainScreen> {
   String? _problem;
   (BrainMaker, int)? _asked;
 
+  bool get _diary => Consent(_memory.preferences).diary;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -143,12 +147,15 @@ class _BrainScreenState extends State<BrainScreen> {
           children: [
             Text(
               'Your companion thinks with your own key. With each message, the newest part of your talk, its name and '
-              'yours, its character, your three newest diary pages and your open reminders go from this phone to the '
-              'one you choose. Saving the diary sends that day\'s talk there too, and the page it wrote before.',
+              'yours, its character, ${_diary ? 'your three newest diary pages ' : ''}and your open reminders go from '
+              'this phone to the one you choose. Saving the diary sends that day\'s talk there too'
+              '${_diary ? ', and the page it wrote before' : ''}. You are asked before the first time.',
               style: theme.bodySoft,
             ),
             const SizedBox(height: 16),
             BrainChoice(memory: _memory, onTap: _tap),
+            const SizedBox(height: 16),
+            const GlassGroup(rows: [DiarySwitch()]),
             if (chosen.maker != null) ...[
               const SizedBox(height: 24),
               Text('Model', style: theme.title),

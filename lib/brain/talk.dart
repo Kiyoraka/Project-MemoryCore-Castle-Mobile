@@ -6,6 +6,7 @@ import '../data/castle_memory.dart';
 import '../data/kept.dart';
 import 'brain.dart';
 import 'chosen_brain.dart';
+import 'consent.dart';
 import 'letter.dart';
 import 'talking.dart';
 
@@ -74,7 +75,7 @@ class Talk extends ChangeNotifier {
       if (turn != _turn || _gone) return;
       if (turns.isEmpty) return await _finish(BrainEnding.whole);
       _listening = brainOf(maker)
-          .talk(key: key, model: model, letter: letter, turns: turns)
+          .talk(consent: Consent(memory.preferences), key: key, model: model, letter: letter, turns: turns)
           .listen(
             (news) {
               if (turn != _turn) return;

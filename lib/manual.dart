@@ -59,6 +59,7 @@ abstract final class Manual {
   static const aiKey = '08-ai-key';
   static const googleKey = '09-google-key';
   static const voiceKey = '10-elevenlabs-key';
+  static const privacyPolicy = '15-privacy-policy';
 
   static const pages = [
     '01-first-opening',
@@ -76,6 +77,7 @@ abstract final class Manual {
     '13-qadha',
     '14-lataif',
     '16-calendar',
+    privacyPolicy,
   ];
 
   static const folder = 'assets/manual';

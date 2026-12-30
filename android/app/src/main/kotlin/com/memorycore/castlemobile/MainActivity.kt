@@ -12,7 +12,7 @@ class MainActivity : FlutterActivity() {
     private var player: PlayerChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        forgetWebCache()
+        forgetWebView()
         super.configureFlutterEngine(flutterEngine)
         bells = BellChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         bells.opened(intent)
@@ -42,13 +42,15 @@ class MainActivity : FlutterActivity() {
 
     /**
      * Google's map page puts the member's key in the addresses it loads, and the web view would keep those in its
-     * cache as plain words. The app clears it when the map is left; this is for a time it was ended before it could.
+     * cache as plain words. Beside it, in a folder of its own, stand the cookies and what the page stored. The app
+     * clears them when the map is left; this is for a time it was ended before it could.
      * Only once, before any web view of this process is made.
      */
-    private fun forgetWebCache() {
-        if (webCacheForgotten) return
-        webCacheForgotten = true
+    private fun forgetWebView() {
+        if (webViewForgotten) return
+        webViewForgotten = true
         File(cacheDir, "WebView").deleteRecursively()
+        File(dataDir, "app_webview").deleteRecursively()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -57,6 +59,6 @@ class MainActivity : FlutterActivity() {
     }
 
     private companion object {
-        var webCacheForgotten = false
+        var webViewForgotten = false
     }
 }

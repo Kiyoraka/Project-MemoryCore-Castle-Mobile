@@ -7,6 +7,8 @@ import '../data/kept.dart';
 import '../dates.dart';
 import 'brain.dart';
 import 'chosen_brain.dart';
+import 'consent.dart';
+import 'letter.dart';
 import 'talking.dart';
 
 /// Writes the page of a day from what was said in it. Nothing is kept here: the member reads it first.
@@ -35,6 +37,14 @@ class DiaryWriter extends ChangeNotifier {
   /// The page this day already had from a talk; the new one takes its place.
   DiaryPage? _earlier;
   DiaryPage? get earlier => _earlier;
+
+  /// This day already had a page from a talk, but the diary may not be read. The new page was written without it, so
+  /// it may not take its place: both are kept.
+  bool _beside = false;
+  bool get beside => _beside;
+
+  /// What the brain wrote, word for word.
+  String get written => _written.trim();
 
   String get title => _split.$1;
   String get words => _split.$2;
@@ -70,11 +80,15 @@ class DiaryWriter extends ChangeNotifier {
       if (maker == null || model == null) throw const BrainProblem('Add a key first.', key: true);
       final key = await memory.keys.read(maker.key);
       if (key == null) throw const BrainProblem('This phone cannot open the key any more. Add it again.', key: true);
-      _earlier = await _findEarlier();
+      final consent = Consent(memory.preferences);
+      final before = await _findEarlier();
+      final reads = consent.diary;
+      _earlier = reads ? before : null;
+      _beside = before != null && !reads;
       final talk = await _talkOfDay();
       if (_gone) return;
       _listening = brainOf(maker)
-          .talk(key: key, model: model, letter: _letter(), turns: [(fromMember: true, words: talk)])
+          .talk(consent: consent, key: key, model: model, letter: _letter(), turns: [(fromMember: true, words: talk)])
           .listen((news) {
             switch (news) {
               case BrainWords(:final words):
@@ -141,7 +155,8 @@ class DiaryWriter extends ChangeNotifier {
             '${card.memberName} wrote or changed in it.',
       'The first line is a title of a few words, with no marks around it. Then a blank line, then the page: one to '
           'four short paragraphs in plain sentences, in your own voice, in the language ${card.memberName} spoke. '
-          'Write only what was said that day. Invent nothing, and leave out what they asked to keep out.',
+          'Write only what was said that day. Invent nothing, and leave out what they asked to keep out. '
+          '$neverWritten',
     ].join('\n\n');
   }
 

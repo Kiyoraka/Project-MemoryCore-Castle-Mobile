@@ -20,6 +20,7 @@ import '../widgets/glass.dart';
 import 'brain_screen.dart';
 import 'report_sheet.dart';
 import 'save_diary_screen.dart';
+import 'what_goes_screen.dart';
 
 /// The talk with the companion.
 class ChatScreen extends StatefulWidget {
@@ -60,9 +61,10 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  void _send(Talk talk) {
+  Future<void> _send(Talk talk) async {
+    if (_words.text.trim().isEmpty || talk.busy || !await askToAgree(context)) return;
+    if (!mounted || talk.busy) return;
     final said = _words.text;
-    if (said.trim().isEmpty || talk.busy) return;
     _words.clear();
     unawaited(talk.send(said));
     if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -108,7 +110,7 @@ class _ChatScreenState extends State<ChatScreen> {
             listenable: Listenable.merge([memory.keys, memory.preferences]),
             builder: (context, _) => ChosenBrain(memory).maker == null
                 ? const _NoBrain()
-                : _MessageBox(words: _words, talk: talk, onSend: () => _send(talk)),
+                : _MessageBox(words: _words, talk: talk, onSend: () => unawaited(_send(talk))),
           ),
         ],
       ),
@@ -392,7 +394,9 @@ class _Trouble extends StatelessWidget {
                   ),
                 if (unanswered)
                   TextButton(
-                    onPressed: talk.again,
+                    onPressed: () async {
+                      if (await askToAgree(context)) await talk.again();
+                    },
                     child: Text('Try again', style: theme.body.copyWith(color: theme.accent)),
                   ),
               ],
