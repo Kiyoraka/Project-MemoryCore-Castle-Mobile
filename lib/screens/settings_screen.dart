@@ -6,6 +6,7 @@ import '../data/memory_scope.dart';
 import '../lataif/lataif_counter.dart';
 import '../manual.dart';
 import '../theme/castle_theme.dart';
+import '../version.dart';
 import '../widgets/castle_page.dart';
 import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
@@ -107,6 +108,11 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => openProblemReport(context),
             ),
           ],
+        ),
+        Text(
+          'MemoryCore Castle, version $appVersion',
+          style: CastleTheme.of(context).bodySoft,
+          textAlign: TextAlign.center,
         ),
       ],
     );

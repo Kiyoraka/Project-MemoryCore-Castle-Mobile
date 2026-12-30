@@ -1,5 +1,6 @@
 import 'package:castlemobile/theme/aurora_glass.dart';
 import 'package:castlemobile/theme/castle_theme.dart';
+import 'package:castlemobile/version.dart';
 import 'package:castlemobile/widgets/castle_tab_bar.dart';
 import 'package:castlemobile/widgets/glass.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -99,6 +100,7 @@ void main() {
     ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
     }
+    expect(find.text('MemoryCore Castle, version $appVersion').hitTestable(), findsOneWidget);
     handle.dispose();
   });
 
