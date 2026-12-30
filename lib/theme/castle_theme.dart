@@ -106,6 +106,13 @@ class CastleTheme {
   TextStyle get button => _style(16, FontWeight.w600, onAccent, 1.2);
   TextStyle get tab => _style(12, FontWeight.w500, textSoft, 1.2);
 
+  /// A large count. Every digit is as wide as the next, so it does not shake while it grows.
+  TextStyle number(double size) =>
+      _style(size, FontWeight.w700, text, 1).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  /// Arabic with its vowels, which need room above and below the line.
+  TextStyle arabic(double size) => TextStyle(fontFamily: 'Amiri', fontSize: size, color: text, height: 1.7);
+
   /// Status and navigation bar icons that can be read on this look.
   SystemUiOverlayStyle get systemBars {
     final icons = brightness == Brightness.dark ? Brightness.light : Brightness.dark;

@@ -120,4 +120,47 @@ CREATE TABLE reports (
   gone_at INTEGER
 )''',
   ],
+  [
+    // What the member counts. [target] is this one's own number; none means the number chosen for all.
+    '''
+CREATE TABLE zikir (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  meaning TEXT NOT NULL,
+  arabic TEXT NOT NULL,
+  target INTEGER CHECK (target IS NULL OR target > 0),
+  position INTEGER NOT NULL,
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    // The five everyone begins with. They carry the same names on every phone, and the oldest edit there is, so any
+    // change a member made to one of them wins over this.
+    """
+INSERT INTO zikir (uid, name, meaning, arabic, position, made_at, edited_at) VALUES
+  ('555bc3d0-522e-4a31-a2a6-76f71b03b700', 'Subhanallah', 'Glory be to Allah', 'سُبْحَانَ ٱللَّٰهِ', 1, 0, 0),
+  ('c73309e1-8cee-4d6a-98f4-befbcde2e087', 'Alhamdulillah', 'All praise is for Allah', 'ٱلْحَمْدُ لِلَّٰهِ', 2, 0, 0),
+  ('6cebd4d9-1bfb-46de-94d8-4d8b6c5c7d54', 'Allahu Akbar', 'Allah is the Greatest', 'ٱللَّٰهُ أَكْبَرُ', 3, 0, 0),
+  ('b99c6fbf-04a9-4d5e-bf73-ecf9489cd46a', 'Istighfar', 'I ask Allah for forgiveness', 'أَسْتَغْفِرُ ٱللَّٰهَ', 4, 0, 0),
+  ('7a76f92b-dc51-4c77-9f63-19eb654d4368', 'Selawat', 'O Allah, bless Muhammad', 'ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', 5, 0, 0)""",
+    // What was counted on a day. A day may have more than one row, and they are added up: a phone only counts on in a
+    // row it made itself ([here]), so a day brought back from a backup is never counted over. [place] is how far the
+    // round now open has come.
+    '''
+CREATE TABLE zikir_days (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE,
+  zikir TEXT NOT NULL,
+  day TEXT NOT NULL,
+  count INTEGER NOT NULL CHECK (count >= 0),
+  rounds INTEGER NOT NULL CHECK (rounds >= 0),
+  place INTEGER NOT NULL CHECK (place >= 0),
+  here INTEGER NOT NULL DEFAULT 0,
+  made_at INTEGER NOT NULL,
+  edited_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    'CREATE INDEX zikir_days_day ON zikir_days (day)',
+  ],
 ];

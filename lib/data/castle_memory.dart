@@ -35,6 +35,22 @@ class CastleMemory {
         wiped: const {'name': '', 'google_id': null, 'latitude': null, 'longitude': null, 'located_at': null},
         order: 'name COLLATE NOCASE, id',
       ),
+      zikir = Shelf(
+        db,
+        now,
+        'zikir',
+        Zikir.fromRow,
+        wiped: const {'name': '', 'meaning': '', 'arabic': '', 'target': null},
+        order: 'position, id',
+      ),
+      zikirDays = Shelf(
+        db,
+        now,
+        'zikir_days',
+        ZikirDay.fromRow,
+        wiped: const {'count': 0, 'rounds': 0, 'place': 0},
+        order: 'day, id',
+      ),
       companion = CompanionCard(db, now),
       preferences = Preferences(db, now),
       keys = KeyVault(db, now, phone: lock);
@@ -49,6 +65,8 @@ class CastleMemory {
   final Shelf<Reminder> reminders;
   final Shelf<Note> notes;
   final Shelf<Place> places;
+  final Shelf<Zikir> zikir;
+  final Shelf<ZikirDay> zikirDays;
   final CompanionCard companion;
   final Preferences preferences;
   final KeyVault keys;

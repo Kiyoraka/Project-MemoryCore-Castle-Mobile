@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
         player = PlayerChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         VaultChannel(flutterEngine.dartExecutor.binaryMessenger)
         LinkChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        TrembleChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     @Deprecated("Deprecated in Java")

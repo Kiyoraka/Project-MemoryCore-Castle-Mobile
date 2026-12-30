@@ -154,6 +154,85 @@ class Place extends Kept {
   };
 }
 
+/// Something the member counts, by its name, its meaning and its Arabic.
+class Zikir extends Kept {
+  Zikir({
+    super.uid,
+    super.id,
+    required this.name,
+    this.meaning = '',
+    this.arabic = '',
+    this.target,
+    required this.position,
+  });
+
+  Zikir.fromRow(super.row)
+    : name = row['name']! as String,
+      meaning = row['meaning']! as String,
+      arabic = row['arabic']! as String,
+      target = row['target'] as int?,
+      position = row['position']! as int,
+      super.fromRow();
+
+  final String name;
+  final String meaning;
+  final String arabic;
+
+  /// Its own number; none means the number chosen for all.
+  final int? target;
+  final int position;
+
+  @override
+  Cells toRow() => {'name': name, 'meaning': meaning, 'arabic': arabic, 'target': target, 'position': position};
+}
+
+/// What was counted of one zikir on one day, on one phone.
+class ZikirDay extends Kept {
+  ZikirDay({
+    super.uid,
+    super.id,
+    required this.zikir,
+    required this.day,
+    this.count = 0,
+    this.rounds = 0,
+    this.place = 0,
+    this.here = true,
+  });
+
+  ZikirDay.fromRow(super.row)
+    : zikir = row['zikir']! as String,
+      day = row['day']! as String,
+      count = row['count']! as int,
+      rounds = row['rounds']! as int,
+      place = row['place']! as int,
+      here = row['here'] == 1,
+      super.fromRow();
+
+  final String zikir;
+  final String day;
+  final int count;
+  final int rounds;
+
+  /// How far the round now open has come.
+  final int place;
+
+  /// This phone made the row, so it may count on in it.
+  final bool here;
+
+  ZikirDay at({int? count, int? rounds, required int place}) => ZikirDay(
+    uid: uid,
+    zikir: zikir,
+    day: day,
+    count: count ?? this.count,
+    rounds: rounds ?? this.rounds,
+    place: place,
+    here: here,
+  );
+
+  @override
+  Cells toRow() => {'zikir': zikir, 'day': day, 'count': count, 'rounds': rounds, 'place': place, 'here': here ? 1 : 0};
+}
+
 /// Who the companion is, and whom it speaks with. There is one.
 @immutable
 class Companion {

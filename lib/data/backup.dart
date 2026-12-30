@@ -36,7 +36,7 @@ class Backup {
   final CastleMemory memory;
 
   /// Every kind of kept thing, by its own unique name.
-  static const keptTables = ['chat_lines', 'diary_pages', 'reminders', 'notes', 'places'];
+  static const keptTables = ['chat_lines', 'diary_pages', 'reminders', 'notes', 'places', 'zikir', 'zikir_days'];
   static const _tables = ['companion', 'preferences', ...keptTables];
 
   /// Tables that must never leave the phone.
@@ -69,11 +69,12 @@ class Backup {
     return Uint8List.fromList(gzip.encode(utf8.encode(text)));
   }
 
-  /// A row as it may stand in a file: a position from Google is only lent to this phone, so it stays behind.
+  /// A row as it may stand in a file: a position from Google is only lent to this phone, so it stays behind, and so
+  /// does the mark that a zikir day was counted here.
   static Cells _outside(String table, Cells row) => {
     ...row,
     if (table == 'places' && row['google_id'] != null) ...{'latitude': null, 'longitude': null, 'located_at': null},
-  }..remove('id');
+  }..removeWhere((column, _) => column == 'id' || (table == 'zikir_days' && column == 'here'));
 
   /// Reads and checks a file. It throws a [BackupProblem] and changes nothing.
   Future<BackupFile> read(Uint8List bytes) async {
@@ -130,7 +131,15 @@ class Backup {
     }
     await memory.companion.load();
     await memory.preferences.load();
-    for (final shelf in [memory.chat, memory.diary, memory.reminders, memory.notes, memory.places]) {
+    for (final shelf in [
+      memory.chat,
+      memory.diary,
+      memory.reminders,
+      memory.notes,
+      memory.places,
+      memory.zikir,
+      memory.zikirDays,
+    ]) {
       shelf.changed();
     }
     return changed;
