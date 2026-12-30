@@ -87,8 +87,8 @@ class Shelf<T extends Kept> extends ChangeNotifier {
   final Database _db;
   final DateTime Function() _now;
   final String table;
-  final T Function(Row) _read;
-  final Row _wiped;
+  final T Function(Cells) _read;
+  final Cells _wiped;
   final String _order;
 
   Future<List<T>> all({String? where, List<Object?>? args, int? limit, String? order}) async {
@@ -139,7 +139,7 @@ class Shelf<T extends Kept> extends ChangeNotifier {
   void changed() => notifyListeners();
 
   /// Always later than the last edit, even when the phone's clock was turned back.
-  int _nextEdit(List<Row> old) {
+  int _nextEdit(List<Cells> old) {
     final now = _now().millisecondsSinceEpoch;
     if (old.isEmpty) return now;
     final last = old.single['edited_at']! as int;

@@ -12,19 +12,36 @@ import 'widgets/castle_tab_bar.dart';
 
 /// The five screens over one backdrop. Each keeps its place while another is open.
 class CastleShell extends StatefulWidget {
-  const CastleShell({super.key});
+  const CastleShell({super.key, required this.tab});
+
+  /// The open tab, held above so a tapped reminder can change it.
+  final ValueNotifier<CastleTab> tab;
 
   @override
   State<CastleShell> createState() => _CastleShellState();
 }
 
 class _CastleShellState extends State<CastleShell> {
-  CastleTab _tab = CastleTab.home;
+  CastleTab get _tab => widget.tab.value;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.tab.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    widget.tab.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
 
   void _open(CastleTab tab) {
     if (tab == _tab) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _tab = tab);
+    widget.tab.value = tab;
   }
 
   @override

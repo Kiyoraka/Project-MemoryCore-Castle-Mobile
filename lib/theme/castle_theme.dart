@@ -119,18 +119,33 @@ class CastleTheme {
   }
 
   /// The same look for Material's own parts (text fields, ripples, dialogs).
-  ThemeData toMaterial() => ThemeData(
-    brightness: brightness,
-    fontFamily: fontFamily,
-    scaffoldBackgroundColor: backdropBottom,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: accent,
+  ThemeData toMaterial() {
+    // Dialogs and pickers sit on the night too, a step lighter each time they are raised.
+    final low = Color.alphaBlend(cardBottom, backdropTop);
+    final high = Color.alphaBlend(cardTop, low);
+    return ThemeData(
       brightness: brightness,
-      primary: accent,
-      surface: backdropBottom,
-      onSurface: text,
-    ),
-  );
+      fontFamily: fontFamily,
+      scaffoldBackgroundColor: backdropBottom,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: accent,
+        brightness: brightness,
+        primary: accent,
+        primaryContainer: accentStart,
+        onPrimaryContainer: onAccent,
+        tertiaryContainer: accentEnd,
+        onTertiaryContainer: onAccent,
+        surface: backdropBottom,
+        onSurface: text,
+        onSurfaceVariant: textSoft,
+        outline: cardEdge,
+        surfaceContainerLow: backdropTop,
+        surfaceContainer: low,
+        surfaceContainerHigh: low,
+        surfaceContainerHighest: high,
+      ),
+    );
+  }
 }
 
 /// Hands the look down the tree.

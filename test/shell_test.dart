@@ -1,11 +1,11 @@
-import 'package:castlemobile/main.dart';
 import 'package:castlemobile/theme/aurora_glass.dart';
 import 'package:castlemobile/theme/castle_theme.dart';
 import 'package:castlemobile/widgets/castle_tab_bar.dart';
 import 'package:castlemobile/widgets/glass.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
 
 /// A look that is nothing like Aurora Glass, to prove a theme is one object. It is not shipped.
 const _paper = CastleTheme(
@@ -49,21 +49,18 @@ void _phone(WidgetTester tester, Size size, {double text = 1}) {
 }
 
 void main() {
-  setUpAll(() async {
-    // The real font, so widths are the ones the phone draws.
-    await (FontLoader('Figtree')..addFont(rootBundle.load('assets/fonts/Figtree.ttf'))).load();
-  });
+  setUpAll(loadFont);
 
   testWidgets('five tabs in order, Chat in the middle, Settings last', (tester) async {
-    await tester.pumpWidget(const CastleApp());
+    await openApp(tester);
     final x = [for (final tab in CastleTab.values) tester.getCenter(_tab(tab)).dx];
     expect([for (final tab in CastleTab.values) tab.label], ['Home', 'Today', 'Chat', 'Map', 'Settings']);
     expect(x, orderedEquals([...x]..sort()));
-    expect(x[2], closeTo(tester.getSize(find.byType(CastleApp)).width / 2, 1));
+    expect(x[2], closeTo(tester.getSize(find.byType(MaterialApp)).width / 2, 1));
   });
 
   testWidgets('each tab opens its own screen, and back goes Home', (tester) async {
-    await tester.pumpWidget(const CastleApp());
+    await openApp(tester);
     expect(find.text('Welcome home.'), findsOneWidget);
     for (final (tab, words) in [
       (CastleTab.today, 'Reminders'),
@@ -82,7 +79,7 @@ void main() {
   });
 
   testWidgets('the raised part of the Chat crystal can be tapped', (tester) async {
-    await tester.pumpWidget(const CastleApp());
+    await openApp(tester);
     final bar = tester.getRect(find.byType(CastleTabBar));
     await tester.tapAt(Offset(bar.center.dx, bar.top + 8));
     await tester.pumpAndSettle();
@@ -97,7 +94,7 @@ void main() {
   ]) {
     testWidgets('nothing is cut off at ${size.width}x${size.height}, text x$text', (tester) async {
       _phone(tester, size, text: text);
-      await tester.pumpWidget(const CastleApp());
+      await openApp(tester);
       for (final tab in CastleTab.values) {
         await tester.tap(_tab(tab));
         await tester.pumpAndSettle();
@@ -107,7 +104,7 @@ void main() {
   }
 
   testWidgets('another theme changes every screen without touching one', (tester) async {
-    await tester.pumpWidget(const CastleApp(theme: _paper));
+    await openApp(tester, theme: _paper);
     for (final tab in CastleTab.values) {
       await tester.tap(_tab(tab));
       await tester.pumpAndSettle();

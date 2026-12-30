@@ -69,9 +69,12 @@ class AccentButton extends StatelessWidget {
 
 /// Rows that belong together, with a thin line between them.
 class GlassGroup extends StatelessWidget {
-  const GlassGroup({super.key, this.title, required this.rows});
+  const GlassGroup({super.key, this.title, this.action, required this.rows});
 
   final String? title;
+
+  /// Stands beside the title.
+  final Widget? action;
   final List<Widget> rows;
 
   @override
@@ -84,8 +87,13 @@ class GlassGroup extends StatelessWidget {
         children: [
           if (title != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-              child: Text(title!, style: theme.title),
+              padding: EdgeInsets.fromLTRB(20, action == null ? 12 : 4, action == null ? 20 : 8, 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text(title!, style: theme.title)),
+                  ?action,
+                ],
+              ),
             ),
           for (final (i, row) in rows.indexed) ...[
             if (i > 0) Divider(height: 1, thickness: 1, indent: 60, endIndent: 20, color: theme.divider),

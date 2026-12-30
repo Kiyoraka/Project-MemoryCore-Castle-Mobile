@@ -20,7 +20,7 @@ void main() {
   });
   tearDown(() => memory.close());
 
-  Future<Row> raw(String table, String uid) async =>
+  Future<Cells> raw(String table, String uid) async =>
       (await memory.db.query(table, where: 'uid = ?', whereArgs: [uid])).single;
 
   test('a uid is a version 4 UUID and never the same twice', () {

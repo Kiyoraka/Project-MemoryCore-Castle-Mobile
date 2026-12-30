@@ -1,6 +1,6 @@
 import 'dart:math';
 
-typedef Row = Map<String, Object?>;
+typedef Cells = Map<String, Object?>;
 
 final _random = Random.secure();
 
@@ -25,14 +25,14 @@ DateTime? _time(Object? ms) => ms == null ? null : DateTime.fromMillisecondsSinc
 abstract class Kept {
   Kept({String? uid, this.id}) : uid = uid ?? newUid();
 
-  Kept.fromRow(Row row) : uid = row['uid']! as String, id = row['id'] as int?;
+  Kept.fromRow(Cells row) : uid = row['uid']! as String, id = row['id'] as int?;
 
   final String uid;
 
   /// This phone's own number for it, given when it is first kept. It means nothing on another device.
   final int? id;
 
-  Row toRow();
+  Cells toRow();
 }
 
 class ChatLine extends Kept {
@@ -53,7 +53,7 @@ class ChatLine extends Kept {
   final DateTime? madeAt;
 
   @override
-  Row toRow() => {'speaker': fromMember ? 'member' : 'companion', 'words': words, 'cut_short': cutShort ? 1 : 0};
+  Cells toRow() => {'speaker': fromMember ? 'member' : 'companion', 'words': words, 'cut_short': cutShort ? 1 : 0};
 }
 
 class DiaryPage extends Kept {
@@ -70,7 +70,7 @@ class DiaryPage extends Kept {
   final String words;
 
   @override
-  Row toRow() => {'day': day, 'title': title, 'words': words};
+  Cells toRow() => {'day': day, 'title': title, 'words': words};
 }
 
 class Reminder extends Kept {
@@ -103,7 +103,7 @@ class Reminder extends Kept {
       Reminder(uid: uid, id: id, words: words, dueDay: dueDay, dueMinute: dueMinute, doneAt: at);
 
   @override
-  Row toRow() => {
+  Cells toRow() => {
     'words': words,
     'due_day': dueDay,
     'due_minute': dueMinute,
@@ -119,7 +119,7 @@ class Note extends Kept {
   final String words;
 
   @override
-  Row toRow() => {'words': words};
+  Cells toRow() => {'words': words};
 }
 
 class Place extends Kept {
@@ -145,14 +145,14 @@ class Place extends Kept {
   final double longitude;
 
   @override
-  Row toRow() => {'name': name, 'address': address, 'latitude': latitude, 'longitude': longitude};
+  Cells toRow() => {'name': name, 'address': address, 'latitude': latitude, 'longitude': longitude};
 }
 
 /// Who the companion is, and whom it speaks with. There is one.
 class Companion {
   const Companion({required this.name, required this.memberName, required this.character});
 
-  Companion.fromRow(Row row)
+  Companion.fromRow(Cells row)
     : name = row['name']! as String,
       memberName = row['member_name']! as String,
       character = row['character']! as String;
