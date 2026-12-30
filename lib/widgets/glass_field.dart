@@ -17,6 +17,8 @@ class GlassField extends StatelessWidget {
     this.onSubmitted,
     this.hidden = false,
     this.capitalize = TextCapitalization.sentences,
+    this.digits = false,
+    this.arabic = false,
   });
 
   final TextEditingController controller;
@@ -34,6 +36,12 @@ class GlassField extends StatelessWidget {
   final bool hidden;
   final TextCapitalization capitalize;
 
+  /// For a whole number.
+  final bool digits;
+
+  /// For Arabic, from right to left.
+  final bool arabic;
+
   @override
   Widget build(BuildContext context) {
     final theme = CastleTheme.of(context);
@@ -46,12 +54,17 @@ class GlassField extends StatelessWidget {
       autofocus: autofocus,
       minLines: 1,
       maxLines: hidden ? 1 : lines,
-      inputFormatters: [if (maxLength != null) LengthLimitingTextInputFormatter(maxLength)],
+      keyboardType: digits ? TextInputType.number : null,
+      inputFormatters: [
+        if (digits) FilteringTextInputFormatter.digitsOnly,
+        if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+      ],
+      textDirection: arabic ? TextDirection.rtl : null,
       obscureText: hidden,
       enableSuggestions: !hidden,
       autocorrect: !hidden,
       textCapitalization: hidden ? TextCapitalization.none : capitalize,
-      style: theme.body,
+      style: arabic ? theme.arabic(22) : theme.body,
       cursorColor: theme.accent,
       onChanged: onChanged,
       onSubmitted: onSubmitted,

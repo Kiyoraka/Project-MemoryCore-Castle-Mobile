@@ -47,6 +47,7 @@ class CastleTheme {
     required this.crystalDeep,
     required this.crystalEdge,
     required this.crystalGlow,
+    required this.marks,
   });
 
   final String name;
@@ -81,6 +82,9 @@ class CastleTheme {
   final Color crystalDeep;
   final Color crystalEdge;
   final Color crystalGlow;
+
+  /// Colours that tell kinds apart, side by side in one line.
+  final List<Color> marks;
 
   static CastleTheme of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<CastleThemeScope>();

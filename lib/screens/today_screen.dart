@@ -4,13 +4,17 @@ import '../bells.dart';
 import '../data/kept.dart';
 import '../data/memory_scope.dart';
 import '../dates.dart';
+import '../numbers.dart';
 import '../theme/castle_theme.dart';
 import '../widgets/glass.dart';
 import '../widgets/screen_page.dart';
+import '../zikir/zikir_counter.dart';
 import 'note_editor.dart';
 import 'reminder_sheet.dart';
 import 'search_screen.dart';
 import 'today_parts.dart';
+import 'zikir_overall_screen.dart';
+import 'zikir_screen.dart';
 
 /// The week, the reminders of the chosen day, what is coming, and the notes.
 class TodayScreen extends StatefulWidget {
@@ -78,6 +82,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 ],
               ),
               const _BellLine(),
+              if (day == today) const _ZikirCard(),
               if (day == today) _ComingUp(today: today, now: now),
             ],
           ),
@@ -95,6 +100,36 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The way to the zikir page and today's count, when the member wants it here.
+class _ZikirCard extends StatelessWidget {
+  const _ZikirCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final kept = MemoryScope.of(context).preferences;
+    return ListenableBuilder(
+      listenable: kept,
+      builder: (context, _) => !ZikirChoices(kept).onToday
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: ZikirTotalsBuilder(
+                builder: (context, totals, _) => GlassGroup(
+                  rows: [
+                    GlassRow(
+                      icon: Icons.touch_app_outlined,
+                      label: 'Zikir',
+                      state: totals == null ? null : '${grouped(totals.today)} today',
+                      onTap: () => openZikir(context),
+                    ),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 }

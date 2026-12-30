@@ -10,6 +10,8 @@ import '../widgets/glass.dart';
 import '../zikir/tremble.dart';
 import '../zikir/zikir_counter.dart';
 import '../zikir/zikir_looks.dart';
+import 'zikir_overall_screen.dart';
+import 'zikir_sheet.dart';
 
 Future<void> openZikir(BuildContext context) =>
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ZikirScreen()));
@@ -72,6 +74,13 @@ class _ZikirScreenState extends State<ZikirScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => CastlePage(
     title: 'Zikir',
+    actions: [
+      IconButton(
+        tooltip: 'Overall',
+        icon: Icon(Icons.history_rounded, color: CastleTheme.of(context).textSoft),
+        onPressed: () => openZikirOverall(context),
+      ),
+    ],
     body: ListenableBuilder(
       listenable: _counter,
       builder: (context, _) {
@@ -131,6 +140,8 @@ class ZikirChooseScreen extends StatelessWidget {
                 ZikirRow(zikir: z, chosen: z.uid == chosen, onTap: () => Navigator.pop(context, z)),
             ],
           ),
+          const SizedBox(height: 16),
+          AccentButton(label: 'Add my own', onPressed: () => openZikirSheet(context)),
         ],
       ),
     ),

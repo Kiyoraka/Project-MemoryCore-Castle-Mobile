@@ -25,7 +25,8 @@ class ZikirChoices {
 
   static const defaultNumber = 33;
 
-  /// The most one round may be, so a number always fits its place.
+  /// The most digits a number may have, so it always fits its place.
+  static const numberLength = 5;
   static const mostNumber = 99999;
 
   static const _look = 'zikir_look';
@@ -33,6 +34,7 @@ class ZikirChoices {
   static const _still = 'zikir_still';
   static const _noArabic = 'zikir_no_arabic';
   static const _chosen = 'zikir_chosen';
+  static const _onToday = 'zikir_on_today';
 
   ZikirLook get look => ZikirLook.values.asNameMap()[_kept[_look]] ?? ZikirLook.crystal;
   Future<void> setLook(ZikirLook look) => _kept.set(_look, look.name);
@@ -47,9 +49,19 @@ class ZikirChoices {
   bool get arabic => _kept[_noArabic] != 'yes';
   Future<void> setArabic(bool on) => _kept.set(_noArabic, on ? null : 'yes');
 
+  /// Whether Today shows it. Off until the member wants it.
+  bool get onToday => _kept[_onToday] == 'yes';
+  Future<void> setOnToday(bool on) => _kept.set(_onToday, on ? 'yes' : null);
+
   String? get chosen => _kept[_chosen];
   Future<void> setChosen(String uid) => _kept.set(_chosen, uid);
 }
+
+/// A number for a round as it was typed; none when it is not one.
+int? readNumber(String typed) => switch (int.tryParse(typed.trim())) {
+  final n? when n > 0 && n <= ZikirChoices.mostNumber => n,
+  _ => null,
+};
 
 /// Counts. A tap shows at once and is written right behind it, so a closed app loses nothing.
 class ZikirCounter extends ChangeNotifier {

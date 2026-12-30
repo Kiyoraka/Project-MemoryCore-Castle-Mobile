@@ -65,6 +65,12 @@ void main() {
       'Speak her answers',
       'Credit left',
       'Try again',
+      'Open Zikir',
+      'Start again',
+      'My number',
+      'My zikir',
+      'Add my own',
+      'Show on Today',
     ]) {
       final named = Manual.pages.any((id) => File('${Manual.folder}/$id.md').readAsStringSync().contains(label));
       expect(named && app.contains("'$label'"), isTrue, reason: label);

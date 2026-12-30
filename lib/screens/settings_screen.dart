@@ -14,7 +14,7 @@ import 'manual_screen.dart';
 import 'map_screen.dart';
 import 'report_sheet.dart';
 import 'voice_screen.dart';
-import 'zikir_screen.dart';
+import 'zikir_settings_screen.dart';
 
 /// The companion, the member's own keys, the backup, and help.
 class SettingsScreen extends StatelessWidget {
@@ -58,7 +58,11 @@ class SettingsScreen extends StatelessWidget {
               names: const [KeyName.google],
               onTap: () => openMapKeySheet(context),
             ),
-            GlassRow(icon: Icons.touch_app_outlined, label: 'Zikir', onTap: () => openZikir(context)),
+            GlassRow(
+              icon: Icons.touch_app_outlined,
+              label: 'Zikir',
+              onTap: () => _go(context, const ZikirSettingsScreen()),
+            ),
             GlassRow(icon: Icons.save_alt_rounded, label: 'Backup', onTap: () => _go(context, const BackupScreen())),
             const _LockRow(),
           ],

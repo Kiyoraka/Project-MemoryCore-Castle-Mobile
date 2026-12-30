@@ -166,7 +166,8 @@ void main() {
     expect(find.textContaining('It has 1500 letters'), findsOneWidget);
     expect(service.asked, isEmpty);
     await tester.tap(find.text('Speak it'));
-    for (var i = 0; i < 10; i++) {
+    // It ends as soon as the voice is there; a busy computer may take longer.
+    for (var i = 0; i < 200 && player.played.isEmpty; i++) {
       await settle(tester);
     }
     expect(player.played, hasLength(1));

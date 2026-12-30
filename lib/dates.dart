@@ -43,3 +43,6 @@ String dayWords(String key, DateTime now) {
 
 String fullDay(DateTime day, {bool year = false}) =>
     '${weekdayName(day)}, ${day.day} ${_monthNames[day.month - 1]}${year ? ' ${day.year}' : ''}';
+
+/// "1 November 2026".
+String dateWords(DateTime day) => '${day.day} ${_monthNames[day.month - 1]} ${day.year}';

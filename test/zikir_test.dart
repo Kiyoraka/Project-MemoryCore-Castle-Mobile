@@ -1,16 +1,20 @@
 import 'package:castlemobile/data/backup.dart';
 import 'package:castlemobile/data/castle_memory.dart';
 import 'package:castlemobile/data/kept.dart';
+import 'package:castlemobile/numbers.dart';
 import 'package:castlemobile/zikir/the_five.dart';
 import 'package:castlemobile/zikir/zikir_counter.dart';
 import 'package:castlemobile/zikir/zikir_looks.dart';
 import 'package:castlemobile/zikir/zikir_paint.dart';
+import 'package:castlemobile/zikir/zikir_totals.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 import 'zikir_words.dart';
+
+Finder _page() => find.byType(Scrollable).hitTestable().first;
 
 void main() {
   group('memory', () {
@@ -163,6 +167,38 @@ void main() {
     );
   });
 
+  test('totals only add, and a removed one keeps its count', () {
+    // A Wednesday: the week began on Monday the 28th.
+    ZikirDay on(String day, String zikir, int count) => ZikirDay(zikir: zikir, day: day, count: count);
+    final totals = ZikirTotals([
+      on('2026-11-01', 'a', 5),
+      on('2026-12-27', 'a', 10),
+      on('2026-12-28', 'b', 20),
+      on('2026-12-30', 'gone', 40),
+      on('2026-12-30', 'b', 1),
+      on('2026-10-01', 'b', 0),
+    ], testNow);
+    expect((totals.all, totals.today, totals.thisWeek, totals.thisMonth), (76, 41, 61, 71));
+    expect(totals.since, '2026-11-01');
+    final list = [Zikir(uid: 'a', name: 'A', position: 1), Zikir(uid: 'b', name: 'B', position: 2)];
+    expect(totals.named(list), [(name: 'B', count: 21), (name: 'A', count: 15), (name: 'Removed', count: 40)]);
+  });
+
+  test('numbers are read and written plainly', () {
+    expect(
+      [
+        for (final n in [0, 999, 1000, 12840, 1234567]) grouped(n),
+      ],
+      ['0', '999', '1,000', '12,840', '1,234,567'],
+    );
+    expect(
+      [
+        for (final t in ['7', ' 100 ', '0', '', '-3', '100000']) readNumber(t),
+      ],
+      [7, 100, null, null, null, null],
+    );
+  });
+
   group('page', () {
     final trembled = <String>[];
     setUpAll(() async {
@@ -187,22 +223,30 @@ void main() {
       addTearDown(tester.view.reset);
     }
 
-    Future<CastleMemory> openPage(WidgetTester tester, {ZikirLook? look, int? number}) async {
+    Future<CastleMemory> openPage(
+      WidgetTester tester, {
+      ZikirLook? look,
+      int? number,
+      bool counting = true,
+      Future<void> Function(CastleMemory)? before,
+    }) async {
       final memory = (await tester.runAsync(emptyMemory))!;
       await tester.runAsync(() async {
+        if (before != null) await before(memory);
         if (look != null) await ZikirChoices(memory.preferences).setLook(look);
         if (number != null) await ZikirChoices(memory.preferences).setNumber(number);
       });
       await openApp(tester, memory: memory);
       await tester.tap(find.text('Settings').hitTestable());
       await settle(tester);
-      await tester.scrollUntilVisible(
-        find.text('Zikir').hitTestable(),
-        80,
-        scrollable: find.byType(Scrollable).hitTestable().first,
-      );
+      await tester.scrollUntilVisible(find.text('Zikir').hitTestable(), 80, scrollable: _page());
       await tester.tap(find.text('Zikir').hitTestable());
       await settle(tester);
+      if (counting) {
+        await tester.scrollUntilVisible(find.text('Open Zikir').hitTestable(), 80, scrollable: _page());
+        await tester.tap(find.text('Open Zikir').hitTestable());
+        await settle(tester);
+      }
       return memory;
     }
 
@@ -288,6 +332,116 @@ void main() {
         expect(find.byType(ZikirLookView), findsOneWidget);
         expect(find.text(checkedSayyidina), findsWidgets);
       }
+    });
+
+    testWidgets('settings: the look, the number and the way to Today', (tester) async {
+      sized(tester, const Size(412, 1400));
+      final memory = await openPage(tester, counting: false);
+      final choices = ZikirChoices(memory.preferences);
+      expect(find.text('Nothing counted yet'), findsOneWidget);
+      await tester.tap(find.text('Beads'));
+      await settle(tester);
+      expect(choices.look, ZikirLook.beads);
+      await tester.tap(find.text('100'));
+      await settle(tester);
+      expect(choices.number, 100);
+      await tester.tap(find.text('Own'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), '70');
+      await settle(tester);
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      expect(choices.number, 70);
+      expect(find.text('Own: 70'), findsOneWidget);
+      await tester.tap(find.text('Vibrate at my number'));
+      await tester.tap(find.text('Show the Arabic'));
+      await tester.tap(find.text('Show on Today'));
+      await settle(tester);
+      expect((choices.trembles, choices.arabic, choices.onToday), (false, false, true));
+
+      await tester.tap(find.byTooltip('Back'));
+      await settle(tester);
+      await tester.tap(find.text('Today').hitTestable());
+      await settle(tester);
+      expect(find.text('0 today').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Zikir').hitTestable());
+      await settle(tester);
+      expect(find.text('of 70'), findsOneWidget);
+    });
+
+    testWidgets('one of my own is added, changed, removed and brought back', (tester) async {
+      sized(tester, const Size(412, 1400));
+      final memory = await openPage(tester, counting: false);
+      await tester.tap(find.text('My zikir'));
+      await settle(tester);
+      await tester.tap(find.text('Add my own'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).at(0), 'Morning');
+      await tester.enterText(find.byType(TextField).at(3), '7');
+      await settle(tester);
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      final own = (await tester.runAsync(memory.zikir.all))!.last;
+      expect((own.name, own.target, own.position), ('Morning', 7, 6));
+      expect(find.text('7 each round'), findsOneWidget);
+
+      await tester.tap(find.text('Morning'));
+      await settle(tester);
+      await tester.tap(find.text('Remove'));
+      await settle(tester);
+      expect(find.text('Morning'), findsNothing);
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+      expect(find.text('Morning'), findsOneWidget);
+    });
+
+    testWidgets('the five keep their words; only the selawat has a second form', (tester) async {
+      sized(tester, const Size(412, 1400));
+      final memory = await openPage(tester, counting: false);
+      await tester.tap(find.text('My zikir'));
+      await settle(tester);
+      await tester.tap(find.text('Subhanallah'));
+      await settle(tester);
+      expect(find.byType(TextField), findsOneWidget, reason: 'only its number');
+      expect(find.text('Remove'), findsNothing);
+      await tester.enterText(find.byType(TextField), '33');
+      await settle(tester);
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      await tester.tap(find.text('Selawat'));
+      await settle(tester);
+      await tester.tap(find.byType(Switch));
+      await settle(tester);
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      final five = (await tester.runAsync(memory.zikir.all))!;
+      expect((five.first.arabic, five.first.target), (checkedWords['Subhanallah'], 33));
+      expect((five.last.arabic, five.last.meaning), (checkedSayyidina, 'O Allah, bless our master Muhammad'));
+    });
+
+    testWidgets('settings and Overall fit a small phone with large letters', (tester) async {
+      sized(tester, const Size(320, 568));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openPage(
+        tester,
+        counting: false,
+        before: (memory) async {
+          for (final z in await memory.zikir.all()) {
+            await memory.zikirDays.put(ZikirDay(zikir: z.uid, day: '2026-12-30', count: 1234567));
+          }
+        },
+      );
+      await tester.tap(find.text('Overall'));
+      await settle(tester);
+      expect(find.text('since 30 December 2026'), findsOneWidget);
+      await tester.drag(_page(), const Offset(0, -600));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await settle(tester);
+      await tester.drag(_page(), const Offset(0, -2000));
+      await settle(tester);
+      expect(find.text('Show the Arabic').hitTestable(), findsOneWidget);
     });
   });
 }

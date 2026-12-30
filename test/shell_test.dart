@@ -35,6 +35,7 @@ const _paper = CastleTheme(
   crystalDeep: Color(0xFFB03A2E),
   crystalEdge: Color(0xFF7B241C),
   crystalGlow: Color(0x33B03A2E),
+  marks: [Color(0xFF102030)],
 );
 
 Finder _tab(CastleTab tab) => find.descendant(of: find.byType(CastleTabBar), matching: find.text(tab.label));

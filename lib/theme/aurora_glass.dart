@@ -36,4 +36,5 @@ const auroraGlass = CastleTheme(
   crystalDeep: Color(0xFF2F7BE8),
   crystalEdge: Color(0xCCF2FBFF),
   crystalGlow: Color(0x994DB8FF),
+  marks: [Color(0xFF5CC8FF), Color(0xFF8A6BFF), Color(0xFF2FC9AC), Color(0xFF3F7FE8), Color(0xFFD3DBF5)],
 );

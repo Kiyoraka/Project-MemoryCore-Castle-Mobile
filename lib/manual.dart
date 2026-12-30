@@ -72,6 +72,7 @@ abstract final class Manual {
     googleKey,
     voiceKey,
     '11-privacy',
+    '12-zikir',
   ];
 
   static const folder = 'assets/manual';
